@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="682" viewBox="0 0 1000 682" role="img" aria-labelledby="title description">
+<title id="title">Use captions first, then faster-whisper medium</title>
+<desc id="description">Check eligible text sources and captions first. If usable text is missing, transcribe permitted audio only with faster-whisper medium. Keep the source and timestamps, or report a gap when neither route works.</desc>
+<defs><marker id="arrow-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#577087"/></marker><marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#006D64"/></marker><marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#245895"/></marker><marker id="arrow-gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#935414"/></marker></defs>
+<rect width="1000" height="682" fill="#FFFFFF"/>
+<text x="24" y="30" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#006D64">FIG. 03B   /   CHANNEL INTELLIGENCE</text>
+<text x="976" y="30" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">PROPOSED DESIGN</text>
+<text x="24" y="70" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="32" letter-spacing="0" fill="#142D46">Use captions first, then faster-whisper medium</text>
+<path d="M24 90 H976" fill="none" stroke="#DCE5EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="114" width="452" height="107" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="250" y="149.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Imported text and cached results</text>
+<text x="250" y="176.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Check permitted TXT, SRT, VTT, pasted text</text>
+<text x="250" y="199.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">and previously validated transcripts.</text>
+<rect x="524" y="114" width="452" height="107" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="750" y="149.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Eligible caption tracks</text>
+<text x="750" y="176.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Prefer original-language manual captions,</text>
+<text x="750" y="199.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">then automatic captions.</text>
+<path d="M250 221 V242 H750 V221" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="500" cy="242" r="4" fill="#577087"/>
+<path d="M500 242 L500 263" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<rect x="24" y="266" width="952" height="78" rx="12" fill="#142D46" stroke="#142D46" stroke-width="1.6" />
+<text x="500" y="298.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#FFFFFF">Is there a usable transcript?</text>
+<text x="500" y="325.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#E1ECF5">Check language, coverage, timing where available and permission to use it.</text>
+<path d="M500 344 V371 H250 V399" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<path d="M500 371 H750 V399" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="500" cy="371" r="4" fill="#577087"/>
+<rect x="335" y="356" width="70" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<rect x="589" y="356" width="70" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="370" y="377" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" letter-spacing="0" fill="#006D64">Yes</text>
+<text x="624" y="377" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="17" letter-spacing="0" fill="#405A71">No</text>
+<rect x="24" y="402" width="452" height="128" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="250" y="447.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#006D64">Use the best eligible transcript</text>
+<text x="250" y="474.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Preserve the original and its source.</text>
+<text x="250" y="497.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Skip audio processing.</text>
+<rect x="524" y="402" width="452" height="128" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="750" y="436.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">faster-whisper medium only</text>
+<text x="750" y="463.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Use permitted audio when available.</text>
+<text x="750" y="486.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">CPU  ·  int8_float32  ·  6 threads  ·  beam 5</text>
+<text x="750" y="509.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Resume from the last verified window.</text>
+<path d="M250 530 V552 H750 V530" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 552 L500 571" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="500" cy="552" r="4" fill="#577087"/>
+<rect x="24" y="574" width="952" height="83" rx="12" fill="#142D46" stroke="#142D46" stroke-width="1.6" />
+<text x="500" y="608.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#FFFFFF">Save the transcript or record a coverage gap</text>
+<text x="500" y="635.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#E1ECF5">If audio or model files are unavailable, continue reporting with the evidence already collected.</text>
+</svg>

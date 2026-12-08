@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="661" viewBox="0 0 1000 661" role="img" aria-labelledby="title description">
+<title id="title">How a video is stored once across playlists</title>
+<desc id="description">One channel has many playlists and a deduplicated video inventory. Playlist membership links playlist items to stable video IDs. Each video has separate metadata history, conversations, transcripts and evidence. Run receipts and derived reports have different roles.</desc>
+<defs><marker id="arrow-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#577087"/></marker><marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#006D64"/></marker><marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#245895"/></marker><marker id="arrow-gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#935414"/></marker></defs>
+<rect width="1000" height="661" fill="#FFFFFF"/>
+<text x="24" y="30" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#006D64">FIG. 02   /   CHANNEL INTELLIGENCE</text>
+<text x="976" y="30" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">PROPOSED DESIGN</text>
+<text x="24" y="70" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="32" letter-spacing="0" fill="#142D46">How a video is stored once across playlists</text>
+<path d="M24 90 H976" fill="none" stroke="#DCE5EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="303" y="112" width="394" height="80" rx="12" fill="#142D46" stroke="#142D46" stroke-width="1.6" />
+<text x="500" y="145.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#FFFFFF">Channel</text>
+<text x="500" y="172.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#E1ECF5">One confirmed channel ID</text>
+<path d="M500 192 V216 H170 V243" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M500 216 H830 V243" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="500" cy="216" r="4" fill="#577087"/>
+<rect x="24" y="246" width="292" height="95" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="170" y="286.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Playlists</text>
+<text x="170" y="313.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">One row per playlist ID</text>
+<rect x="357" y="246" width="286" height="95" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="500" y="286.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">Memberships</text>
+<text x="500" y="313.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Playlist item → video ID</text>
+<rect x="684" y="246" width="292" height="95" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="830" y="286.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#006D64">Video inventory</text>
+<text x="830" y="313.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">One row per video ID</text>
+<path d="M316 293 L354 293" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M643 293 L681 293" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M830 341 V386 H135" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M135 386 L135 412" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<path d="M378 386 L378 412" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<circle cx="378" cy="386" r="4" fill="#006D64"/>
+<path d="M622 386 L622 412" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<circle cx="622" cy="386" r="4" fill="#006D64"/>
+<path d="M830 386 H865 V412" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<circle cx="830" cy="386" r="4" fill="#006D64"/>
+<text x="24" y="371" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#006D64">RECORDS FOR EACH VIDEO</text>
+<rect x="24" y="415" width="222" height="102" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="135" y="447.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#142D46">Metadata</text>
+<text x="135" y="474.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Latest fields and</text>
+<text x="135" y="497.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">dated observations</text>
+<rect x="267" y="415" width="222" height="102" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="378" y="447.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#142D46">Conversations</text>
+<text x="378" y="474.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Comment IDs, edits</text>
+<text x="378" y="497.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">and parent links</text>
+<rect x="511" y="415" width="222" height="102" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="622" y="447.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#142D46">Transcripts</text>
+<text x="622" y="474.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Original text, cues</text>
+<text x="622" y="497.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">and source details</text>
+<rect x="754" y="415" width="222" height="102" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="865" y="447.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#142D46">Findings</text>
+<text x="865" y="474.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Claims linked to</text>
+<text x="865" y="497.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">source evidence</text>
+<text x="24" y="552" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">CHANNEL-WIDE FILES</text>
+<rect x="24" y="569" width="463" height="75" rx="12" fill="#F2F6FA" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="255.5" y="599.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#405A71">Recovery state</text>
+<text x="255.5" y="626.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Task receipts, cursors and checksums</text>
+<rect x="513" y="569" width="463" height="75" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="744.5" y="599.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#006D64">Rebuildable outputs</text>
+<text x="744.5" y="626.3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Inventory CSV, analytics and HTML reports</text>
+</svg>

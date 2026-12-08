@@ -1,0 +1,41 @@
+# Operations contract
+
+**Planning only.** No CLI, agent, config file, channel or report exists yet. These are proposed interfaces for implementation and acceptance. Do not run them today.
+
+| Operator action | Proposed command | Expected outcome |
+|---|---|---|
+| Add subject | `yci add <handle-or-name-or-url-or-id>` | Show identity and require confirmation when ambiguous. Save one active ID. |
+| Start or run a batch | `yci run --max-videos 10` | Preflight, reconcile, process a bounded batch and publish eligible progress. |
+| One video | `yci run --video <id> --stage metadata` | Validate ownership and run only selected work and required prerequisites. |
+| Monitor | `yci status` | Show lock, next work, backlog by stage, blocked causes, quota, disk, last success and latest valid report path. |
+| Pause | `yci pause` | Persist pause across launches. Finish current safe unit. Continue mandatory expiry housekeeping. |
+| Stop gracefully | `yci stop` | Drain current unit and exit. Next scheduled run may start. Use pause for a lasting stop. |
+| Resume | `yci resume` | Clear pause, reconcile receipts and continue under the same lock. |
+| Retry | `yci retry --failed --stage comments` | Requeue only eligible failures. Never bypass access denials or quota windows. |
+| Refresh | `yci refresh channel`, `yci refresh metadata`, `yci refresh comments` | Recheck identity and new inventory, append eligible observations, or reconcile comments. |
+| Validate | `yci validate` | Check schemas, receipt chains, hashes, timing, expiry, duplicates, free space and audio cleanup. |
+| Regenerate | `yci report` | Rebuild HTML from eligible local data only. Open the path shown by status in a browser. |
+
+## Storage profiles
+
+1. **Develop locally.** Resolve the project root as `/Users/admin/code/vipul/yt-research`. Use its `.venv/`, `models/`, `.runtime/` and `workspace/dev/`. Reserve 10 GiB of internal disk and cap development data at 2 GiB. The Toshiba drive can stay disconnected.
+2. **Provision faster-whisper medium.** After implementation approval, copy the four files of the [verified local snapshot](EXISTING_ASSETS.md#installed-transcription-job) into `models/faster-whisper/medium/<revision>/`. Materialise external symlinks, verify the manifest and keep original caches intact. Load the project path offline with empty home caches. If missing or corrupt, block only speech recognition.
+3. **Enrol the Toshiba at execution time.** Identify the mounted disk and measure available space. The initial check found 771.8 GB free at `/Volumes/TOSHIBA` on exFAT. Check the filesystem, write permissions and available reserve. Record a stable volume identifier and a unique marker in a dedicated `yt-research/` directory on the confirmed disk. Never use the volume name alone. Test sync, atomic rename and recovery on disposable files. No formatting or modification of unrelated contents.
+4. **Select execution explicitly.** Set the data workspace to `<verified Toshiba mount>/yt-research/workspace/`. Use it for all channel data, task receipts, API pages, audio windows, logs and reports. The launcher and models stay on the Mac mini. Run the same checks for manual and scheduled execution. Abort on mismatch or removal. Only content-free health information and control state stay in the local runtime directory.
+5. **Keep development separate.** Start with a clean execution workspace. Never import synthetic records. If eligible real pilot data needs transfer later, pause writers, copy to staging, verify hashes, expiry and receipts, then activate the verified copy. Do not erase the original automatically.
+
+## Transcript methods
+
+Check all permitted caption and manual sources. Keep each original, timing, method and input hash. Use faster-whisper medium only if usable text is missing and permitted audio exists. Preserve prior validated work on restart. File import and local speech recognition can run without a Google key. See [transcript sources](ARCHITECTURE.md#transcript-acquisition-and-speech-recognition).
+
+## Deployment after approval
+
+Keep the API credential outside version control in a dedicated restricted secret store. Never reuse another application's dotenv file wholesale or paste secrets in chat. Configure storage path, volume identity, free reserve, enabled sources, permissions, per-run budgets, retries, model paths and schedules in local overrides. See [proposed limits](IMPLEMENTATION_PLAN.md). Validate with network and paid providers disabled first. No secrets in process arguments, plists, logs, errors or reports.
+
+Use a separate user LaunchAgent with absolute interpreter, working directory and config paths. Proposed calendar is hourly at minute 40 with RunAtLoad. Change the schedule through the project's reviewed plist template and validate it before reloading only the new label. Check the agent after login and a controlled restart. A user agent cannot run before login. A sleeping or powered-off machine does no work. Reconcile overdue work on the next available launch without replaying every missed tick. See Apple's [scheduling guidance](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/ScheduledJobs.html) and [agent lifecycle](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
+
+Automatic restart after power failure currently reads off. If unattended boot is desired, the owner can review **System Settings → Energy Saver / Energy → Start up automatically after a power failure** if offered on this Mac. See [Apple's desktop energy settings](https://support.apple.com/en-za/guide/mac-help/-mchlp1168/mac). Boot, disk unlock, login and external-drive availability are separate prerequisites. No changes made. See the [recovery procedure](RECOVERY_GUIDE.md).
+
+Use CPU, `int8_float32`, six threads and beam size 5. The existing watcher forces English. For channel research use automatic language detection unless a language hint is supplied. Keep one speech job active and defer when the existing watcher is transcribing. Keep text and vision inference disabled pending separate validation. External inference requires approval and a hard spending ceiling.
+
+To add analysis, define permitted inputs, evidence schema, version, deterministic cache key, validation fixtures, stage dependencies, budget and report disclosure. Test with absent, expired and adversarial input. Update the dictionary, provenance, limitations and progress with each release.

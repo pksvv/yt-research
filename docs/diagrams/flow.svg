@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="743" viewBox="0 0 1000 743" role="img" aria-labelledby="title description">
+<title id="title">When the first report becomes available</title>
+<desc id="description">Resolve the channel, deduplicate IDs and collect metadata. A preliminary report is available immediately. Deeper work starts with a sample, then covers the backlog. Independent comment, transcript and packaging evidence improves later reports. A refresh returns to the inventory.</desc>
+<defs><marker id="arrow-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#577087"/></marker><marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#006D64"/></marker><marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#245895"/></marker><marker id="arrow-gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#935414"/></marker></defs>
+<rect width="1000" height="743" fill="#FFFFFF"/>
+<text x="24" y="30" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#006D64">FIG. 03   /   CHANNEL INTELLIGENCE</text>
+<text x="976" y="30" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">PROPOSED DESIGN</text>
+<text x="24" y="70" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="32" letter-spacing="0" fill="#142D46">When the first report becomes available</text>
+<path d="M24 90 H976" fill="none" stroke="#DCE5EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="122" width="267" height="94" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="157.5" y="162.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">Confirm channel</text>
+<text x="157.5" y="189.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Resolve any ambiguity</text>
+<rect x="350" y="122" width="269" height="94" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="484.5" y="162.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Build inventory</text>
+<text x="484.5" y="189.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Uploads and playlists</text>
+<rect x="678" y="122" width="298" height="94" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="827" y="162.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Collect metadata</text>
+<text x="827" y="189.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Up to 50 IDs per batch</text>
+<path d="M291 169 L347 169" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M619 169 L675 169" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M827 216 V246 H260 V275" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="827" cy="246" r="4" fill="#577087"/>
+<path d="M827 246 L827 275" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<rect x="24" y="278" width="472" height="100" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="260" y="309.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">Prioritise deeper work</text>
+<text x="260" y="336.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Sample up to 12 videos, then rotate through</text>
+<text x="260" y="359.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">new uploads and the historical backlog.</text>
+<rect x="554" y="278" width="422" height="100" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="765" y="309.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#006D64">First HTML report</text>
+<text x="765" y="336.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Show verified metadata, coverage</text>
+<text x="765" y="359.64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">and gaps before deeper work finishes.</text>
+<path d="M260 378 V410 H167 V435" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M260 410 H832 V435" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="260" cy="410" r="4" fill="#577087"/>
+<circle cx="500" cy="410" r="4" fill="#577087"/>
+<path d="M500 410 L500 435" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<rect x="24" y="438" width="286" height="103" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="167" y="471.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Comments</text>
+<text x="167" y="498.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Page through threads</text>
+<text x="167" y="521.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">and replies separately.</text>
+<rect x="357" y="438" width="286" height="103" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="500" y="471.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Transcripts</text>
+<text x="500" y="498.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Use permitted captions</text>
+<text x="500" y="521.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">or supplied audio.</text>
+<rect x="690" y="438" width="286" height="103" rx="12" fill="#ECF3FD" stroke="#91B4DD" stroke-width="1.6" />
+<text x="833" y="471.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#245895">Packaging</text>
+<text x="833" y="498.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Review titles and</text>
+<text x="833" y="521.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">permitted images.</text>
+<path d="M167 541 V570 H833 V541" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 541 L500 597" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<circle cx="500" cy="570" r="4" fill="#577087"/>
+<rect x="24" y="600" width="256" height="95" rx="12" fill="#F2F6FA" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="152" y="628.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#405A71">Next refresh</text>
+<text x="152" y="655.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Recheck uploads</text>
+<text x="152" y="678.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">and eligible records.</text>
+<rect x="328" y="600" width="344" height="95" rx="12" fill="#142D46" stroke="#142D46" stroke-width="1.6" />
+<text x="500" y="628.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#FFFFFF">Combine available evidence</text>
+<text x="500" y="655.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#E1ECF5">Record missing sources and</text>
+<text x="500" y="678.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#E1ECF5">link findings to their evidence.</text>
+<rect x="720" y="600" width="256" height="95" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="848" y="628.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#006D64">Updated report</text>
+<text x="848" y="655.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">Add supported findings</text>
+<text x="848" y="678.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="16" letter-spacing="0" fill="#405A71">and experiments.</text>
+<path d="M672 647 L717 647" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<path d="M848 695 V718 H152 V698" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)" stroke-dasharray="6 6"/>
+<rect x="375" y="704" width="250" height="29" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="500" y="724" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" letter-spacing="0" fill="#006D64">Next scheduled or manual run</text>
+</svg>

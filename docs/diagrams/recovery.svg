@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="691" viewBox="0 0 1000 691" role="img" aria-labelledby="title description">
+<title id="title">What survives an interruption</title>
+<desc id="description">During a run the worker validates each payload, commits a receipt, then advances task state. On restart, a missing or invalid receipt leads to replay from the last valid boundary. A valid receipt restores the cursor and child tasks without fetching the page again.</desc>
+<defs><marker id="arrow-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#577087"/></marker><marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#006D64"/></marker><marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#245895"/></marker><marker id="arrow-gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#935414"/></marker></defs>
+<rect width="1000" height="691" fill="#FFFFFF"/>
+<text x="24" y="30" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#006D64">FIG. 04   /   CHANNEL INTELLIGENCE</text>
+<text x="976" y="30" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">PROPOSED DESIGN</text>
+<text x="24" y="70" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="32" letter-spacing="0" fill="#142D46">What survives an interruption</text>
+<path d="M24 90 H976" fill="none" stroke="#DCE5EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="124" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">DURING A RUN</text>
+<text x="976" y="124" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">ONE PAGE, BATCH, WINDOW OR CHUNK</text>
+<rect x="24" y="145" width="284" height="111" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="166" y="182.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">Save the payload</text>
+<text x="166" y="209.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Sync, rename and</text>
+<text x="166" y="232.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">verify the stored bytes.</text>
+<rect x="358" y="145" width="284" height="111" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="500" y="182.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#006D64">Commit the receipt</text>
+<text x="500" y="209.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Save hashes, next cursor</text>
+<text x="500" y="232.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">and follow-up tasks.</text>
+<rect x="692" y="145" width="284" height="111" rx="12" fill="#FFFFFF" stroke="#B9CAD8" stroke-width="1.6" />
+<text x="834" y="182.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#142D46">Advance task state</text>
+<text x="834" y="209.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Move the pointer after</text>
+<text x="834" y="232.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">the receipt is durable.</text>
+<path d="M308 200 L355 200" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M642 200 L689 200" fill="none" stroke="#577087" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-line)"/>
+<path d="M500 256 V275" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="500" cy="275" r="4" fill="#006D64"/>
+<text x="500" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" letter-spacing="0" fill="#006D64">The receipt marks the commit point.</text>
+<path d="M24 322 H976" fill="none" stroke="#DCE5EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="354" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" letter-spacing="1.4" fill="#405A71">AFTER RESTART</text>
+<rect x="228" y="370" width="544" height="82" rx="12" fill="#142D46" stroke="#142D46" stroke-width="1.6" />
+<text x="500" y="404.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#FFFFFF">Is there a valid receipt for this unit?</text>
+<text x="500" y="431.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#E1ECF5">Check the stored data against its recorded hash.</text>
+<path d="M500 452 V475 H247 V511" fill="none" stroke="#935414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-gold)"/>
+<path d="M500 475 H753 V511" fill="none" stroke="#006D64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
+<circle cx="500" cy="475" r="4" fill="#577087"/>
+<rect x="295" y="461" width="128" height="28" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<rect x="583" y="461" width="84" height="28" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="359" y="481" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" letter-spacing="0" fill="#935414">No or corrupt</text>
+<text x="625" y="481" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" letter-spacing="0" fill="#006D64">Yes</text>
+<rect x="24" y="514" width="447" height="105" rx="12" fill="#FFF3E1" stroke="#DDB479" stroke-width="1.6" />
+<text x="247.5" y="548.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="0" fill="#935414">Repeat only the affected work</text>
+<text x="247.5" y="575.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Return to the last valid checkpoint.</text>
+<text x="247.5" y="598.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Ignore incomplete or damaged output.</text>
+<rect x="529" y="514" width="447" height="105" rx="12" fill="#E4F6F1" stroke="#77BEB0" stroke-width="1.6" />
+<text x="752.5" y="547.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="0" fill="#006D64">Restore progress without refetching</text>
+<text x="752.5" y="574.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Rebuild missing task state and child tasks.</text>
+<text x="752.5" y="597.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="17" letter-spacing="0" fill="#405A71">Continue from the saved cursor.</text>
+<text x="500" y="661" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="18" letter-spacing="0" fill="#405A71">Before recovery, acquire the writer lock and verify storage, permissions and expiry.</text>
+</svg>
