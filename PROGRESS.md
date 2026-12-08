@@ -37,3 +37,9 @@ The first scan covered 76 list pages. Seven public playlists plus the uploads fe
 The first scan used 77 list requests including channel resolution plus one reconciliation request. Validation independently reconstructed the inventory from receipts with zero API calls. Eleven offline tests passed covering interrupted writes, cursor restart, corrupt pages, repeated discovery, ownership, missing or changed volumes, lock contention and request limits. The tests use temporary files and simulated volume changes. Physical disconnect and restart tests remain pending.
 
 The pilot data is under /Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/. Its 21-day cutoff falls on 29 December 2026. Refresh or remove the pilot before then. Automatic expiry cleanup is pending. Next milestone is metadata snapshots and the initial static report.
+
+## 8 December 2026 · Day 3 metadata and local report
+
+All 1,817 owned video IDs returned a public record matching the target uploader in 37 paced videos.list requests. Metadata receipts live in snapshots/initial/. The static report was built offline at reports/index.html inside the channel folder. Channel counters use discovery time. Rankings use lifetime public views across mixed formats. Comment text and transcripts are not part of this snapshot.
+
+Fourteen automated tests passed. The metadata tests check partial resume, zero versus null, separate snapshots and corruption detection. HTML tests cover zero and partial inputs and unsafe titles. Offline Chrome checks at 390 and 1280 pixels verified 1,817 table rows and no page overflow with the table expanded or collapsed. Scheduled runs and automatic expiry remain pending.

@@ -2,12 +2,14 @@
 
 **Decision brief · 8 December 2026 · discovery complete, implementation in progress**
 
-The Day 2 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+The Day 3 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
 
 ```sh
 ./yci status
 ./yci validate
 ./yci discover --requests 8
+./yci metadata
+./yci report
 ```
 
 Discovery resumes the active scan. Validation reconstructs the index from receipts without contacting Google. See [current operations](OPERATIONS.md) and [progress](PROGRESS.md).
@@ -46,4 +48,4 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 | [Operations](OPERATIONS.md) and [recovery](RECOVERY_GUIDE.md) | Proposed commands, schedules, fault handling and restart verification |
 | [Decision log](DECISION_LOG.md), [known limitations](KNOWN_LIMITATIONS.md) and [progress](PROGRESS.md) | Approval gates, open risks and current status |
 
-Metadata snapshots, reports, transcript processing and scheduling are later milestones.
+Run `./yci report` to regenerate the static HTML. Comment and transcript collection, deeper intelligence and scheduled refresh are still pending.

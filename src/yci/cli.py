@@ -4,7 +4,8 @@ import os
 import re
 import sys
 from .api import APIError, Client, resolve
-from .inventory import scan
+from .inventory import scan, now
+from .metadata import snapshot
 from .storage import atomic, drive, lock, safe
 
 PILOT = '@casarthakahuja'
@@ -38,18 +39,30 @@ def execute(args):
                        else resolve(client, saved['id']) if args.action == 'discover' else None)
             if not channel or channel['id'] != saved['id']:
                 raise ValueError('Missing or inconsistent channel record')
-        result = scan(root, channel, client, guard, verify=args.action == 'validate')
+        result = scan(root, channel, client, guard, verify=args.action != 'discover')
+        if args.action in ('metadata','report','refresh','validate'):
+            name = now().date().isoformat() if args.action == 'refresh' else args.snapshot
+            info, summary, records = snapshot(folder, client if args.action in ('metadata','refresh') else None,
+                                              guard, name, min(args.requests,5))
+            if args.action == 'report':
+                from .report import publish
+                publish(folder, guard, info, result, summary, records)
+            result.update(summary)
         return dict(result, api_calls=client.calls)
 
 
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(prog='yci', description='Toshiba channel inventory')
-    parser.add_argument('action', choices=['enrol','discover','status','validate'])
+    parser.add_argument('action', choices=['enrol','discover','status','validate','metadata','report','refresh'])
+    parser.add_argument('--snapshot', default='initial')
     parser.add_argument('subject', nargs='?')
     parser.add_argument('--requests', type=int, default=8, metavar='1-30', choices=range(1,31))
     try:
-        result = execute(parser.parse_args())
+        args = parser.parse_args()
+        if not re.fullmatch(r'initial|[0-9]{4}-[0-9]{2}-[0-9]{2}', args.snapshot):
+            raise ValueError('Use initial or YYYY-MM-DD')
+        result = execute(args)
         if result:
             print(json.dumps({k:v for k,v in result.items() if k!='outputs'}, indent=2))
         return 0

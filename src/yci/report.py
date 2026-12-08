@@ -1,0 +1,78 @@
+"""Static HTML using public source values, ordering and basic arithmetic."""
+from collections import Counter
+from html import escape
+from urllib.parse import quote
+
+from .inventory import now
+from .storage import atomic
+
+
+def fmt(n):
+    return f'{int(n):,}' if n is not None else '—'
+
+
+def publish(folder, guard, info, inventory, summary, rows):
+    channel = info['channel']
+    stats = channel.get('statistics', {})
+    title = escape(channel['snippet']['title'])
+    counts = Counter(r['published'][:4] for r in rows)
+    peak = max(counts.values(), default=1)
+    bars = ''.join(f'<div class="bar"><b>{escape(year)}</b><div><i style="width:{100*n/peak:.2f}%"></i></div><strong>{n}</strong></div>'
+                   for year,n in sorted(counts.items()))
+    views = [r for r in rows if r['views'] is not None]
+    recent = sorted(rows,key=lambda r:r['published'],reverse=True)
+    ranked = sorted(views,key=lambda r:r['views'],reverse=True)
+    def table(records):
+        lines = []
+        for r in records:
+            sec=r['duration_s']
+            duration='—' if sec is None else f'{sec//60}:{sec%60:02d}'
+            url='https://www.youtube.com/watch?v='+quote(r['video_id'],safe='')
+            lines.append(f"""<tr><td><a href="{url}">{escape(r['title'])}</a></td>
+            <td>{escape(r['published'][:10])}</td><td>{duration}</td><td>{fmt(r['views'])}</td>
+            <td>{fmt(r['likes'])}</td><td>{fmt(r['comments'])}</td></tr>""")
+        if not lines:
+            return '<p>Awaiting validated metadata.</p>'
+        return '<div class="scroll"><table><thead><tr><th>Video</th><th>Published</th><th>Min:sec</th><th>Views</th><th>Likes</th><th>Comments</th></tr></thead><tbody>'+''.join(lines)+'</tbody></table></div>'
+    cards = [('Public uploads',fmt(inventory['owned'])),('Subscribers',fmt(stats.get('subscriberCount'))),
+             ('Reported channel views',fmt(stats.get('viewCount'))),
+             ('Mean views per video',fmt(round(sum(r['views'] for r in views)/len(views))) if views else '—')]
+    cards_html=''.join(f'<div class="stat"><small>{k}</small><strong>{v}</strong></div>' for k,v in cards)
+    stamp=max((r['observed_at'] for r in rows),default=info.get('collected_at',''))
+    coverage=f"{fmt(len(rows))} of {fmt(summary['eligible'])}"
+    document=f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>{title} · Channel research</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#f5f6f2;color:#192e36;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}}
+main{{max-width:1160px;margin:auto;padding:42px 5%}}header{{border-top:5px solid #10685f;padding-top:18px}}
+.top, .stats,.split{{display:flex;gap:22px;justify-content:space-between;flex-wrap:wrap}}
+.top,small{{font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:#41626b}}
+h1{{font-size:clamp(36px,5vw,64px);line-height:1.1;letter-spacing:-.05em;margin:28px 0 10px}}
+h2{{font-size:23px;letter-spacing:-.025em;margin:0 0 10px}}p{{margin:6px 0 14px;color:#465d65}}
+a{{color:#006559;text-decoration:none}}a:hover{{text-decoration:underline}}
+.stats{{margin:30px 0;gap:1px;background:#47636c}}.stat{{background:#183841;padding:20px;flex:1 1 205px}}
+.stat strong{{font-size:27px;display:block;color:white;letter-spacing:-.03em}}.stat small{{color:#b8dcd6}}
+.split>section{{flex:1 1 320px}}section{{background:white;padding:24px;margin-bottom:22px;border:1px solid #dfe5e2}}
+.bar{{display:grid;grid-template-columns:50px 1fr 40px;align-items:center;gap:10px;margin:8px 0;font-size:14px}}
+.bar div{{background:#edf2ee}}i{{display:block;height:11px;background:#128477}}.bar strong{{text-align:right}}
+.scroll{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}}
+td,th{{text-align:right;padding:12px 8px;border-bottom:1px solid #e3e8e5;white-space:nowrap}}
+td:first-child,th:first-child{{text-align:left;white-space:normal;min-width:260px;font-weight:600}}th{{color:#49626a;font-size:12px}}
+footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@media(max-width:550px){{.stat{{flex-basis:100%}}section{{padding:15px}}.split{{gap:0}}}}
+</style></head><body><main><header><div class="top"><span>Channel research &nbsp; / &nbsp; Public inventory</span>
+<span>{escape(stamp[:16].replace('T',' '))} UTC</span></div><h1>{title}</h1>
+<a href="https://www.youtube.com/channel/{quote(channel['id'],safe='')}">View channel on YouTube ↗</a>
+<p>Metadata available for <b>{coverage}</b> owned videos. Snapshot {escape(summary['snapshot'])}.</p></header>
+<div class="stats">{cards_html}</div><div class="split"><section><h2>Uploads by year</h2>{bars or '<p>Waiting for publication dates.</p>'}</section>
+<section><h2>What this covers</h2><p>{inventory['playlists']} public playlists and the uploads feed yielded {fmt(inventory['videos'])} distinct IDs. {inventory['unknown']} have unknown ownership and are excluded.</p>
+<p>{summary['pending']} pending · {summary['omitted_or_external']} omitted or external · {len(rows)-len(views)} missing view counts.</p>
+<p>Comment counts come from video metadata. Comment text, transcripts and thumbnail analysis are pending. Shorts and long videos appear together.</p></section></div>
+<section><h2>Most viewed videos</h2><p>Lifetime public views favour older releases. This ranking does not adjust for age or format.</p>{table(ranked[:10])}</section>
+<section><h2>Latest releases</h2>{table(recent[:10])}</section>
+<section><details><summary>Browse all {fmt(len(rows))} videos by publication date</summary>{table(recent)}</details></section>
+<footer>Source · YouTube Data API v3. Channel counters observed {escape(info.get('collected_at','')[:10])}. Subscriber totals may be rounded.
+Mean views use {fmt(len(views))} available counts. A dash means unavailable. Dates use UTC.
+Generated {now().date()} · Refresh or remove before {escape(info['expires_at'][:10])}.</footer></main></body></html>"""
+    atomic(folder/'reports'/'index.html',document.encode(),guard)

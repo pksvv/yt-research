@@ -1,6 +1,6 @@
 # Persistent implementation backlog
 
-**8 December 2026** · Architecture approved. Day 2 discovery implemented. See PROGRESS.md for evidence.
+**8 December 2026** · Architecture approved. Day 3 inventory report generated. See PROGRESS.md for evidence.
 Update status, date, commit and evidence at each milestone. Dependencies refer to the IDs below. Use planned, active, blocked, verified or deferred. A test in another repository cannot close an engine task.
 
 | ID | Status and dependency | Deliverable | Acceptance test |
@@ -16,8 +16,8 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | R07 | Active · R02, R03 | Enrol the Toshiba execution directory | Mount, capacity and temporary sync/replace verified. Enrol identity and test interruption and safe reconnect on disposable files. No write to the unmounted path. |
 | D01 | Verified · R04, R05 | Channel parser, resolver and confirmation | ID, handle, URL and name fixtures work. Ambiguity prevents unattended selection. |
 | D02 | Verified · D01 | Upload and public-playlist inventory, edge table, CSV and discrepancy ledger | Multi-page replay is idempotent. Foreign uploads excluded from owned totals. Invalid cursor and changing feed recover. |
-| M01 | Planned · D02 | Metadata batches, timestamps and history | Terminate after batch write, resume without lost IDs. Missing values remain null, zero stays zero. Prior valid snapshots remain distinct. |
-| M02 | Planned · M01 | Static HTML and eligible basic analytics | Opens locally with zero, partial and complete fixtures. Coverage, source attribution, errors, freshness and budget shown. No executable injection. |
+| M01 | Active · D02 | Metadata batches, timestamps and history | Terminate after batch write, resume without lost IDs. Missing values remain null, zero stays zero. Prior valid snapshots remain distinct. |
+| M02 | Active · M01 | Static HTML and eligible basic analytics | Opens locally with zero, partial and complete fixtures. Coverage, source attribution, errors, freshness and budget shown. No executable injection. |
 | L01 | Blocked · A01, M02, R07 | Small live pilot | Handle and public key lookup verified. Confirm API project restrictions, retention readiness and actual quota. Request bounded public pages only. Compare returned fields to fixtures. |
 | S01 | Planned · M02 | Deterministic representative sample and rotating backlog | No duplicate sample IDs. Missing strata disclosed. New work and oldest backlog both advance. |
 | C01 | Planned · S01 | Thread pagination and per-parent reply cursors | Recover mid-page and after parent receipt. Disabled, restricted, missing and quota cases isolated. Large test stream stays within memory limit. |
@@ -36,4 +36,4 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | Q01 | Planned · C02, X04, H01, O01, R06 | End-to-end acceptance record | Fault matrix, credential scan, retention audit, no complete videos, no surviving owned temp audio and usable partial reports pass. Explicit exceptions for unavailable optional features. |
 | O03 | Blocked · L01, Q01, O02 | Monitored progressive runs and refresh | Recalculate ETA, pressure, disk and quota from pilot. Enable only approved stages. Report stage gaps and maintain an audit log. |
 
-**Next work** Complete retention, retry and drive recovery checks before unattended use. Metadata and the first HTML report follow inventory discovery.
+**Next work** Complete retention, retry and drive recovery checks before unattended use. The first report is available. Add operational health, automated retention and recovery of corrupted metadata batches before unattended use.

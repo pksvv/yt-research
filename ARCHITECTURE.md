@@ -52,7 +52,7 @@ Use a small policy check at collection, read, analysis and export. Every artefac
 
 **Figure 2.** If a video appears in the uploads playlist and two public playlists, the engine keeps three membership records and one video record. All three references share one comment history and one set of transcript checkpoints. [Open the editable SVG](docs/diagrams/storage.svg)
 
-### Repository after approval
+### Repository layout
 
 Use the dedicated workspace `/Users/admin/code/vipul/yt-research` as the repository, with package name `youtube-channel-intelligence` and CLI `yci`. Keep the planning documents at the root. Do not initialise a nested repository.
 
@@ -90,7 +90,7 @@ yt-research/
     analytics/  reports/  logs/
 ```
 
-This is a proposed layout. Create modules as the corresponding tasks start. Ignore workspace, local runtime state, logs, local settings, credential files, virtual environments, reports, model weights, caches, raw data, temporary audio and other generated binaries before the first commit. Private files use restrictive permissions. No database, server, cloud compute or queue service.
+The Day 3 implementation stores video responses in checksummed batches under snapshots/<generation>/ and normalises them in memory. This saves thousands of small writes on the external disk. The tree above shows the longer-term layout. Create modules as the corresponding tasks start. Ignore workspace, local runtime state, logs, local settings, credential files, virtual environments, reports, model weights, caches, raw data, temporary audio and other generated binaries before the first commit. Private files use restrictive permissions. No database, server, cloud compute or queue service.
 
 ## Data flow
 

@@ -1,6 +1,6 @@
 # Operations contract
 
-## Day 2 commands available now
+## Day 3 commands available now
 
 Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. The current release uses the standard library. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 
@@ -11,6 +11,10 @@ Run from the project root. Python 3.13 is required. For a new checkout create th
 | `./yci discover` | Resume with up to eight requests, at most five new pages per stream. The request limit is configurable from 1 to 30. After a complete pass the same command rebuilds from receipts. It does not start a fresh scan. |
 | `./yci status` | Read the last published summary. It may lag a stopped run. |
 | `./yci validate` | Rebuild the expected summary and exports in memory and compare against disk, with zero API requests. |
+| `./yci metadata` | Complete up to five initial batches of 50 owned IDs each. Repeat until pending is zero. Completed batches are reused. |
+| `./yci refresh` | Create or resume a dated UTC snapshot of video metadata. Repeat until pending is zero. Channel counters and inventory remain at discovery time. |
+| `./yci report` | Generate reports/index.html offline from the initial snapshot. Add --snapshot YYYY-MM-DD for a dated snapshot. |
+| `./yci validate --snapshot YYYY-MM-DD` | Verify the selected snapshot against its checksums and report coverage. Without the option validate the initial snapshot. |
 
 The key comes from YOUTUBE_API_KEY or the original PythonProject dotenv assignment. Only the matching variable is read into the client. The API ledger covers this engine alone. Quota errors pause the daily ledger. Other failures exit with the last valid page retained. Use Ctrl-C to interrupt and rerun discovery. The launcher serialises access, including status and validation. The lock and quota ledger are under .runtime.
 
