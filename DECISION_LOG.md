@@ -1,6 +1,6 @@
 # Decision log
 
-**8 December 2026** · Discovery and planning only. Technical proposals below remain subject to approval.
+**8 December 2026** · Architecture approved. Day 2 uses a standard library client and one atomic JSON file per response page, combining payload, checksum and cursor to keep the recovery boundary simple.
 
 | Decision | Status | Reason and consequence |
 |---|---|---|

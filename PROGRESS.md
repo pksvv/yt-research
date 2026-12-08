@@ -2,7 +2,7 @@
 
 ## 8 December 2026 · Day 1
 
-**Status** Discovery and planning complete. Awaiting architecture approval. The project contains planning documents only.
+**Day 1 status** Discovery and planning complete.
 
 - Located existing API, transcription, prompting, scheduling and durability components. Recorded working-copy differences and selected sources.
 - Ran 30 transcript tests, eight job tests and 12 transfer/recovery tests successfully. Two unrelated media-download tests were excluded.
@@ -20,10 +20,20 @@ The [architecture](ARCHITECTURE.md) now includes six diagrams. Added the Mac min
 
 The installed launchd watcher and its last three model-load records agree on faster-whisper medium, CPU, int8_float32 and six threads. Its source sets beam size 5 and English. The revised plan keeps multiple caption sources and only this speech model. Correctness, multilingual input, cleanup and restart checks replace decoder comparisons. No existing service was changed.
 
-**Next milestone** A01 approval, then R01, R02 and R03 in [the backlog](TASK_BACKLOG.md). Use synthetic data first. The Toshiba is needed for R07 and execution, with no dependency on it for development.
+The architecture was subsequently approved. See the Day 2 entry below.
 
 ## Pilot verification
 
 On 8 December 2026, a search of 1,713 source and configuration files found one YouTube key assignment in `/Users/admin/PycharmProjects/PythonProject/.env`. A single public channels.list lookup for the user-supplied [@casarthakahuja](https://www.youtube.com/@casarthakahuja) returned HTTP 200 and resolved the channel. Resolve the handle again at execution. The credential stayed in its original location. No inventory or comments were requested.
 
 The external USB drive mounted at `/Volumes/TOSHIBA` is writable exFAT with 771.8 GB free (718.8 GiB). A volume UUID is available. Two temporary records passed file sync, full sync, replacement, directory sync and read-back. The probe removed its temporary directory. Enrolment and recovery after interruption remain pending.
+
+## 8 December 2026 · Day 2 inventory
+
+Architecture approved. Initial repository commit 280ef5a and discovery implementation d441e39. The local CLI uses the enrolled Toshiba drive with an isolated Python environment and a project lock. The existing key is read at runtime.
+
+The first scan covered 76 list pages. Seven public playlists plus the uploads feed yielded 3,519 video references, including 1,694 repeated references. The 1,825 distinct IDs include 1,817 with matching uploader, equal to the channel's reported public count. All eight remaining IDs appeared only in playlists. A single public videos.list check returned zero records for those eight. Their underlying status is unknown. The aggregate check is in playlist_check.json. No per-video enrichment has run for the 1,817 uploads.
+
+The first scan used 77 list requests including channel resolution plus one reconciliation request. Validation independently reconstructed the inventory from receipts with zero API calls. Eleven offline tests passed covering interrupted writes, cursor restart, corrupt pages, repeated discovery, ownership, missing or changed volumes, lock contention and request limits. The tests use temporary files and simulated volume changes. Physical disconnect and restart tests remain pending.
+
+The pilot data is under /Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/. Its 21-day cutoff falls on 29 December 2026. Refresh or remove the pilot before then. Automatic expiry cleanup is pending. Next milestone is metadata snapshots and the initial static report.

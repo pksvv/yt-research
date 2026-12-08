@@ -141,6 +141,19 @@ def scan(root, channel, api, guard, page_limit=5, verify=False, after_commit=lam
                'inventory.csv': csv_out.getvalue().encode(), 'playlists.json': encode(playlists)}
     counts = {k: sum(v['ownership'] == k for v in videos.values()) for k in ('owned','external','unknown')}
     reported = int(channel.get('statistics', {}).get('videoCount', -1))
+    playlist_only = [vid for vid, row in videos.items() if all(
+        edge['playlist'] != uploads for edge in row['memberships'].values())]
+    reconciliation = dict(
+        reported_public_count=reported if reported >= 0 else None,
+        uploads_unique=len(videos) - len(playlist_only),
+        playlist_only_ids=playlist_only,
+        unknown_owner_ids=[v for v,r in videos.items() if r['ownership']=='unknown'],
+        external_ids=[v for v,r in videos.items() if r['ownership']=='external'],
+        reported_minus_owned=reported-counts['owned'] if reported >= 0 and not partial else None,
+        missing_item_ids=unavailable, repeated_video_ids=repeats,
+        incomplete_streams=partial,
+        basis='Uploader from playlist entries. Public availability awaits videos.list verification.')
+    outputs['reconciliation.json'] = encode(reconciliation)
     result = dict(channel_id=channel['id'], pages=seen_pages, videos=len(videos),
                   playlists=len(playlists), repeated_ids=repeats, missing_ids=unavailable,
                   reported=reported if reported >= 0 else None, **counts,

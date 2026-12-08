@@ -1,6 +1,6 @@
 # Recovery design and acceptance procedure
 
-**Proposed behavior.** There is no installed engine or runnable recovery command yet. These are implementation requirements and test oracles.
+**Day 2 recovery.** Reconnect the enrolled Toshiba and use `./yci validate`. If outputs are missing or a page fails validation, run `./yci discover` again. Each page and its successor cursor share one checksummed JSON receipt, so the index can be rebuilt after a crash. An invalid page token starts a new generation for that stream on the next run. If validation still fails, preserve the affected files for diagnosis. The broader recovery procedures below remain design targets.
 
 ## Choose the correct workspace
 

@@ -1,6 +1,24 @@
 # Operations contract
 
-**Planning only.** No CLI, agent, config file, channel or report exists yet. These are proposed interfaces for implementation and acceptance. Do not run them today.
+## Day 2 commands available now
+
+Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. The current release uses the standard library. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
+
+| Command | Behavior |
+|---|---|
+| `./yci enrol` | Bind the confirmed Toshiba UUID and create the matching marker. Already completed on this Mac. |
+| `./yci discover @casarthakahuja --requests 8` | Start or resume the pilot. On a fresh workspace a handle, channel link, ID or name is accepted. A name returns candidates for confirmation by ID. |
+| `./yci discover` | Resume with up to eight requests, at most five new pages per stream. The request limit is configurable from 1 to 30. After a complete pass the same command rebuilds from receipts. It does not start a fresh scan. |
+| `./yci status` | Read the last published summary. It may lag a stopped run. |
+| `./yci validate` | Rebuild the expected summary and exports in memory and compare against disk, with zero API requests. |
+
+The key comes from YOUTUBE_API_KEY or the original PythonProject dotenv assignment. Only the matching variable is read into the client. The API ledger covers this engine alone. Quota errors pause the daily ledger. Other failures exit with the last valid page retained. Use Ctrl-C to interrupt and rerun discovery. The launcher serialises access, including status and validation. The lock and quota ledger are under .runtime.
+
+The enrolled drive holds `yt-research/workspace/channels/<id>/`. The JSONL inventory includes membership edges. The CSV contains one row per ID. The reconciliation.json file lists unmatched IDs and incomplete streams. The initial pilot also includes a separate one-time playlist_check.json summary. Ownership is based on videoOwnerChannelId from playlist entries, pending metadata verification. A scanned status indicates pagination ended. It does not certify that every reference is public or that counts match.
+
+## Future interfaces
+
+The following commands are design targets only.
 
 | Operator action | Proposed command | Expected outcome |
 |---|---|---|
@@ -28,7 +46,7 @@
 
 Check all permitted caption and manual sources. Keep each original, timing, method and input hash. Use faster-whisper medium only if usable text is missing and permitted audio exists. Preserve prior validated work on restart. File import and local speech recognition can run without a Google key. See [transcript sources](ARCHITECTURE.md#transcript-acquisition-and-speech-recognition).
 
-## Deployment after approval
+## Future scheduled deployment
 
 Keep the API credential outside version control in a dedicated restricted secret store. Never reuse another application's dotenv file wholesale or paste secrets in chat. Configure storage path, volume identity, free reserve, enabled sources, permissions, per-run budgets, retries, model paths and schedules in local overrides. See [proposed limits](IMPLEMENTATION_PLAN.md). Validate with network and paid providers disabled first. No secrets in process arguments, plists, logs, errors or reports.
 

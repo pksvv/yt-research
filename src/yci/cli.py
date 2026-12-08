@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 from .api import APIError, Client, resolve
 from .inventory import scan
@@ -25,6 +26,8 @@ def execute(args):
         elif not saved:
             raise ValueError('Run discover first')
         else:
+            if not re.fullmatch(r'UC[A-Za-z0-9_-]{22}', saved['id']):
+                raise ValueError('Invalid active channel ID')
             if args.subject and args.subject not in (saved['subject'], saved['id']):
                 raise ValueError('Different subject already active')
             folder = safe(root/'channels'/saved['id'])

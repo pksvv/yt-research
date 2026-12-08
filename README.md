@@ -2,7 +2,19 @@
 
 **Decision brief · 8 December 2026 · discovery complete, implementation in progress**
 
-Build a local, restartable Python tool in this workspace. Start with one confirmed channel and return a usable inventory and static report before attempting expensive work. The first pilot can run without a paid model, video downloads, a database or a new cloud deployment.
+The Day 2 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+
+```sh
+./yci status
+./yci validate
+./yci discover --requests 8
+```
+
+Discovery resumes the active scan. Validation reconstructs the index from receipts without contacting Google. See [current operations](OPERATIONS.md) and [progress](PROGRESS.md).
+
+## First inventory
+
+The 8 December scan found 1,817 owned videos and eight additional playlist references without public video records. All seven public playlists were scanned. See [Day 2 results](PROGRESS.md) for coverage and remaining checks.
 
 ## Storage and transcription
 
@@ -13,14 +25,14 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 ## What the investigation changes
 
 - **Reuse the tested parts.** Thirty transcript tests and twenty job/storage tests passed. The two transcript packages differ by one live-link pattern after normalising imports. Keep a single package with timing fixes. Extract Model Vault's durable write and drive checks.
-- **Repair the API collector.** The existing Google client maps a video's metadata. A fixture proved that it skips subsequent comment pages and all replies. Channel discovery, reliable ownership checks, reply reconciliation and durable stage orchestration need new work.
+- **Comment collection is pending.** The older collector stops after one page. Public comment and reply pagination will be a separate milestone.
 - **Reuse the scheduled transcription setup.** The loaded launchd job and its logs confirm faster-whisper medium on CPU. Only this speech model is in scope. Its project-local copy requires about 1.43 GiB. [Verification details](EXISTING_ASSETS.md#installed-transcription-job)
 - **Separate public inventory from deeper analysis.** A public API key does not grant caption download rights. Keep time-limited public data, check eligibility before analytics and accept independently supplied material with appropriate rights. See [source conditions](ARCHITECTURE.md).
-- **Preserve the originals.** Local changes and untracked modules matter. No source was moved, no existing project or schedule was edited and no channel was collected.
+- **Preserve the originals.** The collector reads the existing key at runtime and keeps generated files out of Git.
 
 ## Decisions
 
-1. Approve the [architecture](ARCHITECTURE.md) and use this existing yt-research directory as the dedicated Git repository after approval. First milestone is an offline storage and recovery test.
+1. Architecture approved. Git repository and isolated Python environment created here.
 2. The pilot is [@casarthakahuja](https://www.youtube.com/@casarthakahuja). The existing PythonProject credential passed a public channel lookup. Treat the channel as third-party unless management rights are confirmed. See [verification notes](PROGRESS.md#pilot-verification).
 3. Use the Toshiba workspace for execution. The proposed 2 GiB data cap applies only to development. Leave 10 GiB free internally, use one worker, start manually and keep paid calls off.
 
@@ -34,4 +46,4 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 | [Operations](OPERATIONS.md) and [recovery](RECOVERY_GUIDE.md) | Proposed commands, schedules, fault handling and restart verification |
 | [Decision log](DECISION_LOG.md), [known limitations](KNOWN_LIMITATIONS.md) and [progress](PROGRESS.md) | Approval gates, open risks and current status |
 
-There is no executable engine yet. The report, 30 original ideas and 30-day calendar require eligible channel evidence after approval.
+Metadata snapshots, reports, transcript processing and scheduling are later milestones.

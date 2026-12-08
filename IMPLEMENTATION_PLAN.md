@@ -1,7 +1,7 @@
 # Implementation and capacity plan
 
 **8 December 2026 · proposal only**  
-Day 1 is complete as discovery and planning. Day 2 depends on approval. Days identify engineering milestones. A failed acceptance check extends its milestone. Collection continues in bounded runs for as many days as the actual workload needs.
+Day 1 is complete and the architecture is approved. Day numbers identify milestones. See the backlog for current implementation status.
 
 ## Delivery sequence
 
