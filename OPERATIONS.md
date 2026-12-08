@@ -1,6 +1,6 @@
 # Operations contract
 
-## Day 3 commands available now
+## Day 4 commands available now
 
 Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. The current release uses the standard library. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 
@@ -15,6 +15,13 @@ Run from the project root. Python 3.13 is required. For a new checkout create th
 | `./yci refresh` | Create or resume a dated UTC snapshot of video metadata. Repeat until pending is zero. Channel counters and inventory remain at discovery time. |
 | `./yci report` | Generate reports/index.html offline from the initial snapshot. Add --snapshot YYYY-MM-DD for a dated snapshot. |
 | `./yci validate --snapshot YYYY-MM-DD` | Verify the selected snapshot against its checksums and report coverage. Without the option validate the initial snapshot. |
+| `./yci sample` | Freeze up to 12 picks for the selected snapshot, then print their IDs and coverage. Run after metadata is complete. |
+| `./yci comments --requests 8 --max-comments 500` | Resume up to ten sample videos per run, prioritising the fewest completed pages. Repeat until all are complete or have a recorded gap or restriction. |
+| `./yci comments --video VIDEO_ID` | Target one owned video. Totals in the response still cover the frozen sample. |
+| `./yci comments --new-pass` | Start or resume a fresh UTC-dated full traversal. Repeat with the flag for the whole sample. Earlier passes remain separate until expiry. |
+| `./yci import-text --video VIDEO_ID --source /path/to/file.vtt --language hi --origin manual` | Import an authorised file offline and indicate whether this candidate was selected. |
+
+Use the ID from `./yci sample` in place of VIDEO_ID. For IDs beginning with a hyphen use `--video=VIDEO_ID`. The sample and snapshot are fixed, while comment and transcript coverage reflects the latest local work. Regenerate the HTML with `./yci report` after collecting or importing. The status command shows discovery only. For research coverage use `./yci validate`.
 
 The key comes from YOUTUBE_API_KEY or the original PythonProject dotenv assignment. Only the matching variable is read into the client. The API ledger covers this engine alone. Quota errors pause the daily ledger. Other failures exit with the last valid page retained. Use Ctrl-C to interrupt and rerun discovery. The launcher serialises access, including status and validation. The lock and quota ledger are under .runtime.
 
@@ -48,7 +55,9 @@ The following commands are design targets only.
 
 ## Transcript methods
 
-Check all permitted caption and manual sources. Keep each original, timing, method and input hash. Use faster-whisper medium only if usable text is missing and permitted audio exists. Preserve prior validated work on restart. File import and local speech recognition can run without a Google key. See [transcript sources](ARCHITECTURE.md#transcript-acquisition-and-speech-recognition).
+Day 4 accepts UTF-8 files up to 16 MiB. Save pasted text as TXT. SRT and VTT carry timed cues. Use `--method yt-dlp` for existing authorised SRT/VTT exports or `--method youtube-transcript-api` for a JSON array of text, start and duration in seconds. These options describe locally supplied files and never start a downloader. The default method is file. Set origin to manual, automatic or unknown. The default language is und. The selector favours a metadata language match, manual origin, timed coverage and then newer candidates. Inspect language and coverage before using a transcript for analysis.
+
+The remaining acquisition design follows the architecture. Keep each original, timing, method and input hash. Use faster-whisper medium only if usable text is missing and permitted audio exists. Preserve prior validated work on restart. File import and local speech recognition can run without a Google key. See [transcript sources](ARCHITECTURE.md#transcript-acquisition-and-speech-recognition).
 
 ## Future scheduled deployment
 

@@ -1,7 +1,8 @@
 # Implementation and capacity plan
 
-**8 December 2026 · proposal only**  
-Day 1 is complete and the architecture is approved. Day numbers identify milestones. See the backlog for current implementation status.
+**8 December 2026 · implementation in progress**
+
+The architecture is approved. The Day 4 pilot has completed comment pagination and tested offline text imports. Real transcript coverage remains unavailable. Day numbers identify milestones. See the backlog for current implementation status.
 
 ## Delivery sequence
 

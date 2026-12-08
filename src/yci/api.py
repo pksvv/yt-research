@@ -62,6 +62,10 @@ class Client:
             if reasons & {'quotaExceeded', 'dailyLimitExceeded'}:
                 atomic(ledger, dict(counts, blocked=True))
                 raise APIError('Quota exhausted')
+            if endpoint in ('comments','commentThreads'):
+                for reason in ('commentsDisabled','videoNotFound','commentNotFound','forbidden'):
+                    if reason in reasons:
+                        raise APIError(reason)
             if 'invalidPageToken' in reasons:
                 raise APIError('invalidPageToken')
             raise APIError(f'YouTube HTTP {response.status}. Progress retained.')

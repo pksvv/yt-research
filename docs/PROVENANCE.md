@@ -3,3 +3,14 @@
 The sync_data helper and the file replacement and mount guard designs in src/yci/storage.py come from /Users/admin/code/vipul/model-vault/vault.py, main at ae6c598 with local edits. Source SHA-256 was 6bca0d2e42b7bd72a68babaa1d3a04ab9f63860430dcc7648fbcf536f5b9f854. See [MIT license](model-vault-LICENSE). Adaptations include unique temporary files, project marker, volume UUID and read-back verification.
 
 Discovery uses the public API request tested during pilot verification. It uses the Python standard library to keep the credential in the request header and exclude application startup, logging and database dependencies from the older PythonProject service.
+
+## Day 4 transcript sources
+
+The new offline importer adapts text cleanup, tag removal and snippet mapping from astro-remedy at 4ba8c4d under services/transcript_acquisition. It preserves raw bytes and millisecond offsets and replaces fixed language preferences with metadata-aware ranking. No provider networking or application dependencies were copied. Source SHA-256 values at inspection follow.
+
+| Source | SHA-256 |
+|---|---|
+| parsers/txt_parser.py | a70cf1241993fe288dfe1388e0c5d3000ceed20a5b6ccc7af7309edc88e0443f |
+| parsers/vtt_parser.py | feee47fb6e7b3e6c196b01b15655f45f214e226679af494c65473ef48e88e3e8 |
+| adapters/youtube_transcript_api_adapter.py | 962801382eda3a071d252793d90cfcae1a72ed2b43d7ec297f5047ec7c3c9426 |
+| adapters/ytdlp_adapter.py | 31cad6d7d086a7209d2f5ffeac2fc3fdee86f545cb127450f1380543264448c2 |

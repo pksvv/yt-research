@@ -2,6 +2,8 @@
 
 **Day 2 recovery.** Reconnect the enrolled Toshiba and use `./yci validate`. If outputs are missing or a page fails validation, run `./yci discover` again. Each page and its successor cursor share one checksummed JSON receipt, so the index can be rebuilt after a crash. An invalid page token starts a new generation for that stream on the next run. If validation still fails, preserve the affected files for diagnosis. The broader recovery procedures below remain design targets.
 
+**Day 4 recovery.** Rerun `./yci comments` with the original video or sample and snapshot. A saved page is replayed before fetching a successor. If only the summary is stale, resume republishes it without another request. An invalid token restarts the affected thread or reply traversal with ID deduplication, up to three resets per video pass. For a quota pause wait for the daily reset. Use a new dated pass for a later full recheck. A new pass cannot repair a corrupt historical receipt. Preserve damaged files and investigate failed validation. Repeat an interrupted transcript import with the same file and options, then run `./yci validate` and `./yci report`.
+
 ## Choose the correct workspace
 
 Development uses the internal project workspace. Execution requires the enrolled Toshiba HDD even if a development workspace exists. After a disconnect, stop new work and keep the last valid receipt on the HDD authoritative. Reconnect the same volume, verify its identity and marker, reacquire the lock and scan receipts before reopening tasks. Never create a substitute folder under an unmounted path. Keep the control lock and all model files under the Mac mini project root.

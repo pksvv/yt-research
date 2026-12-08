@@ -1,4 +1,5 @@
 """Static HTML using public source values, ordering and basic arithmetic."""
+
 from collections import Counter
 from html import escape
 from urllib.parse import quote
@@ -8,39 +9,93 @@ from .storage import atomic
 
 
 def fmt(n):
-    return f'{int(n):,}' if n is not None else '—'
+    return f"{int(n):,}" if n is not None else "—"
+
+
+def research_panel(summary, rows):
+    items = summary.get("sample_rows", [])
+    if not items:
+        return ""
+    records = {r["video_id"]: r for r in rows}
+    times = [item["observed"][:10] for item in items if item.get("observed")]
+    freshness = (
+        f"Last page per video observed {min(times)} to {max(times)} UTC."
+        if times
+        else "No comment observations yet."
+    )
+    lines = []
+    for item in items:
+        vid = item["video_id"]
+        r = records[vid]
+        state = item["comments"]
+        counts = (
+            "—" if state["status"] == "pending" else f"{state['threads']:,} / {state['replies']:,}"
+        )
+        transcript = item["method"] or item["transcript"]
+        lines.append(f"""<tr><td><a href="https://www.youtube.com/watch?v={quote(vid, safe="")}">{escape(r["title"])}</a>
+        <br><small>{escape(item["band"])} · {escape(r["published"][:10])}</small></td>
+        <td>{escape(item["reason"])}</td><td>{fmt(r["views"])}</td><td>{counts}</td>
+        <td>{escape(state["status"])}</td><td>{escape(transcript)}</td></tr>""")
+    return f"""<section><h2>Research sample · {len(items)} videos</h2>
+    <p><b>{summary["threads"]:,} top-level comments · {summary["replies"]:,} replies · {summary["creator_replies"]:,} identifiable creator replies</b></p>
+    <p>Pagination finished for {summary["complete_videos"]} of {len(items)} videos. {freshness} Counts describe retrieved records.
+    Creator replies are included in replies. No audience conclusions have been drawn.</p>
+    <p>High and typical picks use the highest and middle view counts among eligible videos from the same month and duration group, after reserving recent picks. Duration alone cannot identify Shorts.</p>
+    <div class="scroll"><table><thead><tr><th>Video</th><th>Selection</th><th>Views</th>
+    <th>Threads / replies</th><th>Collection</th><th>Transcript</th></tr></thead>
+    <tbody>{"".join(lines)}</tbody></table></div>
+    <p>{summary["caption_flags"]} sampled videos have a positive API caption flag.
+    {summary["imported"]} have an imported transcript. A missing flag cannot rule out other transcript sources.</p>
+    <p>Local text and subtitle imports are enabled. Google caption downloads require caption-edit access.
+    The two third-party adapters accept authorised exports offline. No speech recognition ran in this pilot.</p></section>"""
 
 
 def publish(folder, guard, info, inventory, summary, rows):
-    channel = info['channel']
-    stats = channel.get('statistics', {})
-    title = escape(channel['snippet']['title'])
-    counts = Counter(r['published'][:4] for r in rows)
+    channel = info["channel"]
+    stats = channel.get("statistics", {})
+    title = escape(channel["snippet"]["title"])
+    counts = Counter(r["published"][:4] for r in rows)
     peak = max(counts.values(), default=1)
-    bars = ''.join(f'<div class="bar"><b>{escape(year)}</b><div><i style="width:{100*n/peak:.2f}%"></i></div><strong>{n}</strong></div>'
-                   for year,n in sorted(counts.items()))
-    views = [r for r in rows if r['views'] is not None]
-    recent = sorted(rows,key=lambda r:r['published'],reverse=True)
-    ranked = sorted(views,key=lambda r:r['views'],reverse=True)
+    bars = "".join(
+        f'<div class="bar"><b>{escape(year)}</b><div><i style="width:{100 * n / peak:.2f}%"></i></div><strong>{n}</strong></div>'
+        for year, n in sorted(counts.items())
+    )
+    views = [r for r in rows if r["views"] is not None]
+    recent = sorted(rows, key=lambda r: r["published"], reverse=True)
+    ranked = sorted(views, key=lambda r: r["views"], reverse=True)
+
     def table(records):
         lines = []
         for r in records:
-            sec=r['duration_s']
-            duration='—' if sec is None else f'{sec//60}:{sec%60:02d}'
-            url='https://www.youtube.com/watch?v='+quote(r['video_id'],safe='')
-            lines.append(f"""<tr><td><a href="{url}">{escape(r['title'])}</a></td>
-            <td>{escape(r['published'][:10])}</td><td>{duration}</td><td>{fmt(r['views'])}</td>
-            <td>{fmt(r['likes'])}</td><td>{fmt(r['comments'])}</td></tr>""")
+            sec = r["duration_s"]
+            duration = "—" if sec is None else f"{sec // 60}:{sec % 60:02d}"
+            url = "https://www.youtube.com/watch?v=" + quote(r["video_id"], safe="")
+            lines.append(f"""<tr><td><a href="{url}">{escape(r["title"])}</a></td>
+            <td>{escape(r["published"][:10])}</td><td>{duration}</td><td>{fmt(r["views"])}</td>
+            <td>{fmt(r["likes"])}</td><td>{fmt(r["comments"])}</td></tr>""")
         if not lines:
-            return '<p>Awaiting validated metadata.</p>'
-        return '<div class="scroll"><table><thead><tr><th>Video</th><th>Published</th><th>Min:sec</th><th>Views</th><th>Likes</th><th>Comments</th></tr></thead><tbody>'+''.join(lines)+'</tbody></table></div>'
-    cards = [('Public uploads',fmt(inventory['owned'])),('Subscribers',fmt(stats.get('subscriberCount'))),
-             ('Reported channel views',fmt(stats.get('viewCount'))),
-             ('Mean views per video',fmt(round(sum(r['views'] for r in views)/len(views))) if views else '—')]
-    cards_html=''.join(f'<div class="stat"><small>{k}</small><strong>{v}</strong></div>' for k,v in cards)
-    stamp=max((r['observed_at'] for r in rows),default=info.get('collected_at',''))
-    coverage=f"{fmt(len(rows))} of {fmt(summary['eligible'])}"
-    document=f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+            return "<p>Awaiting validated metadata.</p>"
+        return (
+            '<div class="scroll"><table><thead><tr><th>Video</th><th>Published</th><th>Min:sec</th><th>Views</th><th>Likes</th><th>Comments</th></tr></thead><tbody>'
+            + "".join(lines)
+            + "</tbody></table></div>"
+        )
+
+    cards = [
+        ("Public uploads", fmt(inventory["owned"])),
+        ("Subscribers", fmt(stats.get("subscriberCount"))),
+        ("Reported channel views", fmt(stats.get("viewCount"))),
+        (
+            "Mean views per video",
+            fmt(round(sum(r["views"] for r in views) / len(views))) if views else "—",
+        ),
+    ]
+    cards_html = "".join(
+        f'<div class="stat"><small>{k}</small><strong>{v}</strong></div>' for k, v in cards
+    )
+    stamp = max((r["observed_at"] for r in rows), default=info.get("collected_at", ""))
+    coverage = f"{fmt(len(rows))} of {fmt(summary['eligible'])}"
+    document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>{title} · Channel research</title>
@@ -62,17 +117,18 @@ td,th{{text-align:right;padding:12px 8px;border-bottom:1px solid #e3e8e5;white-s
 td:first-child,th:first-child{{text-align:left;white-space:normal;min-width:260px;font-weight:600}}th{{color:#49626a;font-size:12px}}
 footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@media(max-width:550px){{.stat{{flex-basis:100%}}section{{padding:15px}}.split{{gap:0}}}}
 </style></head><body><main><header><div class="top"><span>Channel research &nbsp; / &nbsp; Public inventory</span>
-<span>{escape(stamp[:16].replace('T',' '))} UTC</span></div><h1>{title}</h1>
-<a href="https://www.youtube.com/channel/{quote(channel['id'],safe='')}">View channel on YouTube ↗</a>
-<p>Metadata available for <b>{coverage}</b> owned videos. Snapshot {escape(summary['snapshot'])}.</p></header>
-<div class="stats">{cards_html}</div><div class="split"><section><h2>Uploads by year</h2>{bars or '<p>Waiting for publication dates.</p>'}</section>
-<section><h2>What this covers</h2><p>{inventory['playlists']} public playlists and the uploads feed yielded {fmt(inventory['videos'])} distinct IDs. {inventory['unknown']} have unknown ownership and are excluded.</p>
-<p>{summary['pending']} pending · {summary['omitted_or_external']} omitted or external · {len(rows)-len(views)} missing view counts.</p>
-<p>Comment counts come from video metadata. Comment text, transcripts and thumbnail analysis are pending. Shorts and long videos appear together.</p></section></div>
+<span>{escape(stamp[:16].replace("T", " "))} UTC</span></div><h1>{title}</h1>
+<a href="https://www.youtube.com/channel/{quote(channel["id"], safe="")}">View channel on YouTube ↗</a>
+<p>Metadata available for <b>{coverage}</b> owned videos. Snapshot {escape(summary["snapshot"])}.</p></header>
+<div class="stats">{cards_html}</div><div class="split"><section><h2>Uploads by year</h2>{bars or "<p>Waiting for publication dates.</p>"}</section>
+<section><h2>What this covers</h2><p>{inventory["playlists"]} public playlists and the uploads feed yielded {fmt(inventory["videos"])} distinct IDs. {inventory["unknown"]} have unknown ownership and are excluded.</p>
+<p>{summary["pending"]} pending · {summary["omitted_or_external"]} omitted or external · {len(rows) - len(views)} missing view counts.</p>
+<p>Video rankings show public comment counters. The research sample tracks separately collected threads and replies. Shorts and long videos appear together.</p></section></div>
+{research_panel(summary, rows)}
 <section><h2>Most viewed videos</h2><p>Lifetime public views favour older releases. This ranking does not adjust for age or format.</p>{table(ranked[:10])}</section>
 <section><h2>Latest releases</h2>{table(recent[:10])}</section>
 <section><details><summary>Browse all {fmt(len(rows))} videos by publication date</summary>{table(recent)}</details></section>
-<footer>Source · YouTube Data API v3. Channel counters observed {escape(info.get('collected_at','')[:10])}. Subscriber totals may be rounded.
+<footer>Source · YouTube Data API v3. Channel counters observed {escape(info.get("collected_at", "")[:10])}. Subscriber totals may be rounded.
 Mean views use {fmt(len(views))} available counts. A dash means unavailable. Dates use UTC.
-Generated {now().date()} · Refresh or remove before {escape(info['expires_at'][:10])}.</footer></main></body></html>"""
-    atomic(folder/'reports'/'index.html',document.encode(),guard)
+Generated {now().date()} · Refresh or remove before {escape(info["expires_at"][:10])}.</footer></main></body></html>"""
+    atomic(folder / "reports" / "index.html", document.encode(), guard)

@@ -1,6 +1,6 @@
 # Persistent implementation backlog
 
-**8 December 2026** · Architecture approved. Day 3 inventory report generated. See PROGRESS.md for evidence.
+**8 December 2026** · Architecture approved. Day 4 comment sample and offline transcript imports verified. See PROGRESS.md for evidence.
 Update status, date, commit and evidence at each milestone. Dependencies refer to the IDs below. Use planned, active, blocked, verified or deferred. A test in another repository cannot close an engine task.
 
 | ID | Status and dependency | Deliverable | Acceptance test |
@@ -19,11 +19,11 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | M01 | Active · D02 | Metadata batches, timestamps and history | Terminate after batch write, resume without lost IDs. Missing values remain null, zero stays zero. Prior valid snapshots remain distinct. |
 | M02 | Active · M01 | Static HTML and eligible basic analytics | Opens locally with zero, partial and complete fixtures. Coverage, source attribution, errors, freshness and budget shown. No executable injection. |
 | L01 | Blocked · A01, M02, R07 | Small live pilot | Handle and public key lookup verified. Confirm API project restrictions, retention readiness and actual quota. Request bounded public pages only. Compare returned fields to fixtures. |
-| S01 | Planned · M02 | Deterministic representative sample and rotating backlog | No duplicate sample IDs. Missing strata disclosed. New work and oldest backlog both advance. |
-| C01 | Planned · S01 | Thread pagination and per-parent reply cursors | Recover mid-page and after parent receipt. Disabled, restricted, missing and quota cases isolated. Large test stream stays within memory limit. |
-| C02 | Planned · C01 | Revision merge, bounded compaction, incremental refresh | Replay and late replies do not duplicate. Edits supersede old content, partial absence never deletes. Profile identifiers excluded. |
-| X01 | Planned · S01 | Manual caption import with timed cues and provenance | Original digest preserved. Numeric Hindi/English text, VTT cue IDs, overlaps, manual/auto and unknown timestamps verified. Missing text does not block reports. |
-| X05 | Planned · X01, R05 | Multi-method dispatcher, candidate store and selector | All eligible sources evaluated, reasons preserved, timed response and track-selection fixtures tested for both existing third-party adapters. No unauthorised network calls. Repeated inputs reuse results. One selected transcript drives analysis. |
+| S01 | Active · M02 | Deterministic representative sample and rotating backlog | No duplicate sample IDs. Missing strata disclosed. New work and oldest backlog both advance. |
+| C01 | Active · S01 | Thread pagination and per-parent reply cursors | Recover mid-page and after parent receipt. Disabled, restricted, missing and quota cases isolated. Large test stream stays within memory limit. |
+| C02 | Active · C01 | Revision merge, bounded compaction, incremental refresh | Replay and late replies do not duplicate. Edits supersede old content, partial absence never deletes. Profile identifiers excluded. |
+| X01 | Verified · S01 | Manual caption import with timed cues and provenance | Original digest preserved. Numeric Hindi/English text, VTT cue IDs, overlaps, manual/auto and unknown timestamps verified. Missing text does not block reports. |
+| X05 | Active · X01, R05 | Multi-method dispatcher, candidate store and selector | All eligible sources evaluated, reasons preserved, timed response and track-selection fixtures tested for both existing third-party adapters. No unauthorised network calls. Repeated inputs reuse results. One selected transcript drives analysis. |
 | X02 | Blocked · X05, applicable rights | Optional authorised caption adapter | No download without edit rights and budget. Correct original-language track selected. Denial produces a reason without fallback scraping. |
 | X03 | Planned · X05, R03, R06 | Single faster-whisper medium worker and temporary audio lifecycle | Valid text skips speech. Otherwise use the watcher’s CPU settings with permitted audio. Resume interrupted windows, reconcile overlap, remove owned temporary files and preserve the original. |
 | X04 | Planned · X03 | Transcript correctness and recovery checks | Verify English, Hindi and mixed-language fixtures, language override, ordered timestamps, restart and cache reuse. Missing medium weights block only speech. No alternate model or network download. |
@@ -36,4 +36,4 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | Q01 | Planned · C02, X04, H01, O01, R06 | End-to-end acceptance record | Fault matrix, credential scan, retention audit, no complete videos, no surviving owned temp audio and usable partial reports pass. Explicit exceptions for unavailable optional features. |
 | O03 | Blocked · L01, Q01, O02 | Monitored progressive runs and refresh | Recalculate ETA, pressure, disk and quota from pilot. Enable only approved stages. Report stage gaps and maintain an audit log. |
 
-**Next work** Complete retention, retry and drive recovery checks before unattended use. The first report is available. Add operational health, automated retention and recovery of corrupted metadata batches before unattended use.
+**Next work** Stage the verified faster-whisper medium snapshot locally and test recovery with authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.

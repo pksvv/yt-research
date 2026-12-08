@@ -2,13 +2,15 @@
 
 **Decision brief · 8 December 2026 · discovery complete, implementation in progress**
 
-The Day 3 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+The Day 4 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
 
 ```sh
 ./yci status
 ./yci validate
 ./yci discover --requests 8
 ./yci metadata
+./yci sample
+./yci comments
 ./yci report
 ```
 
@@ -27,7 +29,7 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 ## What the investigation changes
 
 - **Reuse the tested parts.** Thirty transcript tests and twenty job/storage tests passed. The two transcript packages differ by one live-link pattern after normalising imports. Keep a single package with timing fixes. Extract Model Vault's durable write and drive checks.
-- **Comment collection is pending.** The older collector stops after one page. Public comment and reply pagination will be a separate milestone.
+- **Comment pilot complete.** The 12 sampled videos yielded 442 top-level comments and 80 replies. Only counts appear in the report.
 - **Reuse the scheduled transcription setup.** The loaded launchd job and its logs confirm faster-whisper medium on CPU. Only this speech model is in scope. Its project-local copy requires about 1.43 GiB. [Verification details](EXISTING_ASSETS.md#installed-transcription-job)
 - **Separate public inventory from deeper analysis.** A public API key does not grant caption download rights. Keep time-limited public data, check eligibility before analytics and accept independently supplied material with appropriate rights. See [source conditions](ARCHITECTURE.md).
 - **Preserve the originals.** The collector reads the existing key at runtime and keeps generated files out of Git.
@@ -48,4 +50,4 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 | [Operations](OPERATIONS.md) and [recovery](RECOVERY_GUIDE.md) | Proposed commands, schedules, fault handling and restart verification |
 | [Decision log](DECISION_LOG.md), [known limitations](KNOWN_LIMITATIONS.md) and [progress](PROGRESS.md) | Approval gates, open risks and current status |
 
-Run `./yci report` to regenerate the static HTML. Comment and transcript collection, deeper intelligence and scheduled refresh are still pending.
+Run `./yci report` to regenerate the static HTML. The [pilot report](/Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/reports/index.html) includes comment coverage and transcript gaps. Authorised transcript imports work offline. No channel transcripts have been collected. Local speech integration and scheduled refresh are pending.

@@ -1,6 +1,23 @@
 # Data dictionary
 
-**Proposed schema v1 · no channel records collected**  
+## Implemented pilot files through Day 4
+
+The channel directory contains inventory.jsonl, inventory.csv, channel.json and snapshots/<generation>/ metadata receipts. The static report uses UTC. Pilot expiry comes from channel.json. The following paths are relative to that directory.
+
+| Path | Pilot contents |
+|---|---|
+| samples/<snapshot>.json | Immutable selection with video ID, reason, band, cohort month when matched, publication date, caption flag and item checksum. |
+| videos/<id>/comments/<pass>/pages/ | Normalised page, error, previous cursor digest, successor state and checksum. Pass is initial or a UTC date. |
+| videos/<id>/comments/<pass>/cursor.json | Thread token, pending parent IDs, reply token, pages, resets, reply gaps, observation time and status, with checksum. |
+| videos/<id>/comments/<pass>/parts/*.jsonl | Latest observed revision per comment_id in the pass. Fields include video_id, parent_id, text, published_at, updated_at, likes, reply_count, collected_at and nullable creator flag. Each reply uses the top-level comment ID as parent. |
+| videos/<id>/comments_state.json | Current pass, status, pages, pending parents, reply gaps, thread and reply totals. creator_replies is a subset of replies. Complete means pagination ended. |
+| videos/<id>/transcripts/<hash>/ | Original file and candidate.json with digest, method, format, source, language, creation time and segments. Each segment has text and millisecond bounds or null for untimed input. Timed subtitle cues preserve optional IDs. |
+| videos/<id>/transcript.json | Selected candidate ID, number of segments, preferred language and ranking policy. A missing file means no selection yet. |
+
+## Target schema v1
+
+The rest of this document describes the intended schema as stages mature. Current files above implement a subset.
+
 All persisted records have a schema version and source lineage. JSON uses UTF-8. JSONL has one complete object per line. CSV is an escaped, rebuildable export. Use opaque string identifiers, RFC 3339 UTC timestamps with Z, integer counts and milliseconds for cue offsets. Preserve the source duration and parsed seconds. Missing or suppressed values are null with a reason such as hidden, omitted, inaccessible, unsupported, pending or parse_error. Zero is an observed number. Days for display use the configured timezone, initially Asia/Kolkata. Quota days use America/Los_Angeles.
 
 ## Common envelope

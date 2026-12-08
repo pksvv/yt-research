@@ -43,3 +43,13 @@ The pilot data is under /Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4
 All 1,817 owned video IDs returned a public record matching the target uploader in 37 paced videos.list requests. Metadata receipts live in snapshots/initial/. The static report was built offline at reports/index.html inside the channel folder. Channel counters use discovery time. Rankings use lifetime public views across mixed formats. Comment text and transcripts are not part of this snapshot.
 
 Fourteen automated tests passed. The metadata tests check partial resume, zero versus null, separate snapshots and corruption detection. HTML tests cover zero and partial inputs and unsafe titles. Offline Chrome checks at 390 and 1280 pixels verified 1,817 table rows and no page overflow with the table expanded or collapsed. Scheduled runs and automatic expiry remain pending.
+
+## 8 December 2026 · Day 4 sample and comments
+
+The initial sample contains three recent releases, three pairs matched by publication month and duration group, and three additional format or period picks. It includes a broadcast. This is a coverage test, unsuitable for channel-wide audience estimates.
+
+All 12 videos reached the end of pagination across 56 saved response pages. The 442 distinct top-level comments reported 80 replies in aggregate. The separate reply traversal returned 80 replies, including two identifiable creator replies. Offline validation checked reconstructed revisions against JSONL files. Repeating collection made zero API calls and kept counts unchanged. The report shows only aggregate counts and per-video coverage. The full inventory and sample rendered at 390 and 1280 pixels without page overflow.
+
+None of 1,817 records had a positive caption flag. No authorised channel transcript or audio was supplied. Offline fixtures tested TXT, SRT, VTT and timed JSON exports, including Hindi and overlapping cues. The pilot has zero selected transcripts. No audio was downloaded or transcribed.
+
+24 offline tests passed, including an abrupt subprocess exit after a comment receipt, recovery after a terminal cursor write, a 1,200-reply parent, edited comments and corrupted text. Next is Day 5 local faster-whisper medium integration and interrupted-window recovery. The 29 December pilot cutoff still applies.
