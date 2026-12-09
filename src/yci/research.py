@@ -33,7 +33,9 @@ def coverage(folder, items):
             raise ValueError("Comment summary out of date. Resume comments.")
         text = selected(base)
         reason = (
-            "Imported"
+            "Local speech"
+            if text and text["method"] == "faster-whisper-medium"
+            else "Imported"
             if text
             else "Permission needed"
             if item["caption_flag"]
@@ -105,6 +107,18 @@ def research(folder, info, rows, api, guard, args):
     items = sample(folder, args.snapshot, rows, guard, args.action in ("sample", "comments"))
     if args.video and args.video not in records:
         raise ValueError("Expected an owned video with metadata")
+    if args.action == "transcribe":
+        from .speech import run
+
+        if not args.video:
+            raise ValueError("Specify --video for independently supplied audio")
+        return run(
+            directory(folder, args.video),
+            args.source,
+            args.language,
+            guard,
+            records[args.video]["language"],
+        )
     if args.action == "import-text":
         if not args.video or args.source is None:
             raise ValueError("Specify --video and --source for an authorised transcript")
@@ -132,7 +146,10 @@ def research(folder, info, rows, api, guard, args):
             dict(video_id=p.name) for p in safe(folder / "videos").glob("*") if p.name in records
         ]
         verify_comments(folder, all_items)
+        from .speech import audit
+
         for item in all_items:
+            audit(directory(folder, item["video_id"]))
             selected(directory(folder, item["video_id"]))
     if args.action == "comments":
         videos = [args.video] if args.video else [x["video_id"] for x in items]
@@ -165,6 +182,7 @@ def research(folder, info, rows, api, guard, args):
     totals = dict(
         sample_size=len(items),
         caption_flags=sum(x["caption_flag"] is True for x in items),
+        transcribed=sum(x["transcript"] == "Local speech" for x in results),
         imported=sum(x["transcript"] == "Imported" for x in results),
         complete_videos=sum(x["comments"]["status"] == "complete" for x in results),
         **{

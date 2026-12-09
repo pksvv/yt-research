@@ -4,6 +4,8 @@
 
 **Day 4 recovery.** Rerun `./yci comments` with the original video or sample and snapshot. A saved page is replayed before fetching a successor. If only the summary is stale, resume republishes it without another request. An invalid token restarts the affected thread or reply traversal with ID deduplication, up to three resets per video pass. For a quota pause wait for the daily reset. Use a new dated pass for a later full recheck. A new pass cannot repair a corrupt historical receipt. Preserve damaged files and investigate failed validation. Repeat an interrupted transcript import with the same file and options, then run `./yci validate` and `./yci report`.
 
+**Day 5 speech recovery.** Rerun the same transcribe command with the same local source and language. It verifies the input hash and reuses valid windows without reloading the model for completed work. A changed input or language has a separate job. If the process stops during a window, only that window can require decoding again. Audio windows never reach disk. Validation detects corrupt committed windows and missing windows in a completed job, without opening the original audio. Preserve damaged receipts for diagnosis. No live watcher configuration was changed.
+
 ## Choose the correct workspace
 
 Development uses the internal project workspace. Execution requires the enrolled Toshiba HDD even if a development workspace exists. After a disconnect, stop new work and keep the last valid receipt on the HDD authoritative. Reconnect the same volume, verify its identity and marker, reacquire the lock and scan receipts before reopening tasks. Never create a substitute folder under an unmounted path. Keep the control lock and all model files under the Mac mini project root.

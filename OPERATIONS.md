@@ -1,8 +1,8 @@
 # Operations contract
 
-## Day 4 commands available now
+## Day 5 commands available now
 
-Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. The current release uses the standard library. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
+Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. Inventory and collection use the standard library. Speech uses the pinned optional runtime. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 
 | Command | Behavior |
 |---|---|
@@ -48,7 +48,7 @@ The following commands are design targets only.
 ## Storage profiles
 
 1. **Develop locally.** Resolve the project root as `/Users/admin/code/vipul/yt-research`. Use its `.venv/`, `models/`, `.runtime/` and `workspace/dev/`. Reserve 10 GiB of internal disk and cap development data at 2 GiB. The Toshiba drive can stay disconnected.
-2. **Provision faster-whisper medium.** After implementation approval, copy the four files of the [verified local snapshot](EXISTING_ASSETS.md#installed-transcription-job) into `models/faster-whisper/medium/<revision>/`. Materialise external symlinks, verify the manifest and keep original caches intact. Load the project path offline with empty home caches. If missing or corrupt, block only speech recognition.
+2. **Provision faster-whisper medium.** Run `./yci stage-model` to stage or verify the four files of the [verified local snapshot](EXISTING_ASSETS.md#installed-transcription-job). Only local speech requires the weights.
 3. **Enrol the Toshiba at execution time.** Identify the mounted disk and measure available space. The initial check found 771.8 GB free at `/Volumes/TOSHIBA` on exFAT. Check the filesystem, write permissions and available reserve. Record a stable volume identifier and a unique marker in a dedicated `yt-research/` directory on the confirmed disk. Never use the volume name alone. Test sync, atomic rename and recovery on disposable files. No formatting or modification of unrelated contents.
 4. **Select execution explicitly.** Set the data workspace to `<verified Toshiba mount>/yt-research/workspace/`. Use it for all channel data, task receipts, API pages, audio windows, logs and reports. The launcher and models stay on the Mac mini. Run the same checks for manual and scheduled execution. Abort on mismatch or removal. Only content-free health information and control state stay in the local runtime directory.
 5. **Keep development separate.** Start with a clean execution workspace. Never import synthetic records. If eligible real pilot data needs transfer later, pause writers, copy to staging, verify hashes, expiry and receipts, then activate the verified copy. Do not erase the original automatically.
@@ -58,6 +58,24 @@ The following commands are design targets only.
 Day 4 accepts UTF-8 files up to 16 MiB. Save pasted text as TXT. SRT and VTT carry timed cues. Use `--method yt-dlp` for existing authorised SRT/VTT exports or `--method youtube-transcript-api` for a JSON array of text, start and duration in seconds. These options describe locally supplied files and never start a downloader. The default method is file. Set origin to manual, automatic or unknown. The default language is und. The selector favours a metadata language match, manual origin, timed coverage and then newer candidates. Inspect language and coverage before using a transcript for analysis.
 
 The remaining acquisition design follows the architecture. Keep each original, timing, method and input hash. Use faster-whisper medium only if usable text is missing and permitted audio exists. Preserve prior validated work on restart. File import and local speech recognition can run without a Google key. See [transcript sources](ARCHITECTURE.md#transcript-acquisition-and-speech-recognition).
+
+## Local speech worker
+
+On this Mac the runtime and weights are already installed. To reproduce the setup in a fresh project environment, use Python 3.13 on Apple Silicon, install the pinned dependencies below and stage the cached model. Staging uses APFS copy-on-write clones with independent inodes, dereferences the source files, checks SHA-256 and enforces the 10 GiB internal reserve. The original cache and launchd job stay intact.
+
+```sh
+.venv/bin/python -m pip install --only-binary=:all: -r requirements-speech.txt
+./yci stage-model
+./yci transcribe --video=VIDEO_ID --source /absolute/path/recording.m4a
+./yci validate
+./yci report
+```
+
+Replace VIDEO_ID with the matching owned video and supply audio you have permission to process. The command rejects video tracks and never fetches media. Use `--language hi` or `--language en` to supply a hint. The default is automatic detection. Existing selected captions skip speech. No background task is installed.
+
+The worker checks the configured system transcription watcher before each new window and between returned segments. A busy watcher, exhausted daily budget, or missing drive pauses progress. Repeat the same command to resume. The budget counts attempted audio including overlap, up to 30 minutes per Asia/Kolkata day. A completed window is free to replay. FFmpeg decodes mono 16 kHz samples into RAM. Five-minute cores include one second of context on each available side. A word belongs to the core containing its midpoint. Source files are never deleted.
+
+Use `.venv/bin/python -I tools/smoke_speech.py` for the three synthetic language samples and `.venv/bin/python -I tools/smoke_resume.py` for a short real-decoder interruption test. Both use temporary project development folders and the same daily speech budget. No test writes to the channel folder. Inspect the original audio before relying on Hindi or mixed-language output.
 
 ## Future scheduled deployment
 

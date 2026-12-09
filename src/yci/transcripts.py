@@ -78,6 +78,7 @@ def rank(data, preferred):
             covered += max(0, cue["end_ms"] - max(end, cue["start_ms"]))
             end = max(end, cue["end_ms"])
     return (
+        data.get("method") != "faster-whisper-medium",
         match,
         {"manual": 2, "automatic": 1, "unknown": 0}[data["source"]],
         covered,
@@ -86,7 +87,9 @@ def rank(data, preferred):
     )
 
 
-def ingest(base, raw, kind, language, origin, guard, preferred=None, method="file"):
+def ingest(
+    base, raw, kind, language, origin, guard, preferred=None, method="file", provenance=None
+):
     if not re.fullmatch(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*", language):
         raise ValueError("Expected a language code or und")
     if (method == "youtube-transcript-api" and kind != "json") or (
@@ -95,7 +98,8 @@ def ingest(base, raw, kind, language, origin, guard, preferred=None, method="fil
         raise ValueError("File format does not match the declared export method")
     cues = parse(raw, kind)
     sha = hashlib.sha256(raw).hexdigest()
-    key = digest([sha, kind, language, origin, method])
+    identity = [sha, kind, language, origin, method]
+    key = digest(identity if provenance is None else identity + [provenance])
     dest = safe(base / "transcripts" / key)
     receipt = safe(dest / "candidate.json")
     if not receipt.exists():
@@ -110,20 +114,21 @@ def ingest(base, raw, kind, language, origin, guard, preferred=None, method="fil
             method=method,
             segments=cues,
         )
+        if provenance is not None:
+            data["provenance"] = provenance
         atomic(receipt, dict(data=data, checksum=digest(data)), guard)
     data = verify(dest)
     candidates = (verify(p.parent) for p in safe(base / "transcripts").glob("*/candidate.json"))
     best = max(candidates, key=lambda item: rank(item, preferred))
-    atomic(
-        base / "transcript.json",
-        dict(
-            selected=best["id"],
-            segments=len(best["segments"]),
-            preferred_language=preferred,
-            policy="language-origin-coverage-v1",
-        ),
-        guard,
+    pointer = dict(
+        selected=best["id"],
+        segments=len(best["segments"]),
+        preferred_language=preferred,
+        policy="caption-language-origin-coverage-v2",
     )
+    selection = safe(base / "transcript.json")
+    if not selection.exists() or json.loads(selection.read_bytes()) != pointer:
+        atomic(selection, pointer, guard)
     return data
 
 

@@ -4,7 +4,7 @@
 
 Start with one Python process, one channel, one writer and ordinary files. The first useful result is a verified inventory with a partial HTML report. A video without usable text still contributes eligible metadata. An interrupted run loses at most its uncommitted unit under normal filesystem behavior. Storage failure still requires backups.
 
-**Day 4 implementation.** The manual CLI now covers discovery, metadata, a frozen sample, comment and reply pagination, authorised local transcript imports and HTML publication. The [pilot dictionary](DATA_DICTIONARY.md) identifies implemented files. The diagrams include planned stages. Live caption providers, the speech worker and scheduling remain inactive.
+**Day 5 implementation.** The manual CLI now covers discovery, metadata, a frozen sample, comment and reply pagination, authorised local transcript imports and HTML publication. The [pilot dictionary](DATA_DICTIONARY.md) identifies implemented files. The diagrams include planned stages. The speech worker runs manually on an authorised local file. It checks the watcher before inference, decodes bounded PCM windows in RAM and writes checksummed text receipts to the enrolled drive. Live caption providers and scheduling remain inactive.
 
 ## System overview
 

@@ -2,7 +2,7 @@
 
 **Decision brief · 8 December 2026 · discovery complete, implementation in progress**
 
-The Day 4 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+The Day 5 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
 
 ```sh
 ./yci status
@@ -50,4 +50,4 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 | [Operations](OPERATIONS.md) and [recovery](RECOVERY_GUIDE.md) | Proposed commands, schedules, fault handling and restart verification |
 | [Decision log](DECISION_LOG.md), [known limitations](KNOWN_LIMITATIONS.md) and [progress](PROGRESS.md) | Approval gates, open risks and current status |
 
-Run `./yci report` to regenerate the static HTML. The [pilot report](/Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/reports/index.html) includes comment coverage and transcript gaps. Authorised transcript imports work offline. No channel transcripts have been collected. Local speech integration and scheduled refresh are pending.
+Run `./yci report` to regenerate the static HTML. The [pilot report](/Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/reports/index.html) includes comment coverage and transcript gaps. Authorised transcript imports work offline. No channel transcripts have been collected. The project-local speech worker is ready for independently supplied audio. See [speech commands and recovery](OPERATIONS.md#local-speech-worker). Scheduled refresh remains pending.

@@ -53,3 +53,17 @@ All 12 videos reached the end of pagination across 56 saved response pages. The 
 None of 1,817 records had a positive caption flag. No authorised channel transcript or audio was supplied. Offline fixtures tested TXT, SRT, VTT and timed JSON exports, including Hindi and overlapping cues. The pilot has zero selected transcripts. No audio was downloaded or transcribed.
 
 24 offline tests passed, including an abrupt subprocess exit after a comment receipt, recovery after a terminal cursor write, a 1,200-reply parent, edited comments and corrupted text. Next is Day 5 local faster-whisper medium integration and interrupted-window recovery. The 29 December pilot cutoff still applies.
+
+## 9 December 2026 · Day 5 local speech and recovery
+
+Verified the launchd worker and staged only its faster-whisper medium model in the project root. The installed speech runtime uses faster-whisper 1.2.1, CTranslate2 4.7.1, CPU int8_float32, six threads and beam size 5. No launchd job was installed or changed. Fresh input windows use local FFmpeg and RAM. The original audio remains untouched. No pilot video or audio was downloaded.
+
+| Synthetic fixture | Audio duration | Wall time including model startup | Result |
+|---|---:|---:|---|
+| English, detect language | 4.68 s | 30.32 s | Detected English and reproduced the reference sentence. |
+| Hindi, explicit Hindi hint | 4.07 s | 11.46 s | Wrote Devanagari but several words differed substantially. |
+| Hindi and English, detect language | 4.25 s | 13.16 s | Detected English, preserved the English sentence and misheard the Hindi phrase. |
+
+These are short synthetic quality checks. Peak process RSS across the three runs was 1,890 MiB. Replays decoded zero windows. A real two-window test with an empty temporary home exited after the first durable receipt. Restart decoded only the remaining window, preserved the first receipt byte-for-byte and left no worker-created audio file. The deliberately killed Python process emitted a resource-tracker warning for a semaphore during cleanup. This was a process-exit test, not a physical power-loss test.
+
+33 automated tests passed. The speech tests include source changes, corrupt model and window checksums, a missing model, disk reserve, daily budget, watcher contention, caption priority, silence and word ownership across an overlap. The Toshiba pilot still has zero real transcripts. Day 6 can proceed with evidence-linked chunks and manual labels on fixtures.

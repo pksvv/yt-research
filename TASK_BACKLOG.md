@@ -1,6 +1,6 @@
 # Persistent implementation backlog
 
-**8 December 2026** · Architecture approved. Day 4 comment sample and offline transcript imports verified. See PROGRESS.md for evidence.
+**9 December 2026** · The local medium speech worker and checkpoint recovery passed synthetic tests. See PROGRESS.md for evidence.
 Update status, date, commit and evidence at each milestone. Dependencies refer to the IDs below. Use planned, active, blocked, verified or deferred. A test in another repository cannot close an engine task.
 
 | ID | Status and dependency | Deliverable | Acceptance test |
@@ -12,7 +12,7 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | R03 | Verified · R02 | Lock, atomic writer, checkpoint receipts and validator | Second invocation exits busy. Hard exit on each side of rename and receipt recovers. Corrupt payload rejected. |
 | R04 | Active · R03 | Task scheduler, heartbeats, pause/stop, retry and budget ledger | Respect terminal states, backoff and Retry-After. Lost response does not restore quota. Pacific reset tested. No duplicate completed work. |
 | R05 | Active · R03 | Provenance and expiry enforcement | Expired inputs, old observations, caches and HTML removed or rebuilt. Revocation blocks reads. No arbitrary raw API dumps. |
-| R06 | Planned · R01, R02 | Root-contained code, dependencies and model staging | Verify offline startup from another working directory with empty home caches. Missing, corrupt or out-of-root models block that method. No sibling imports, global downloads or tracked weights. |
+| R06 | Verified · R01, R02 | Root-contained code, dependencies and model staging | Verify offline startup from another working directory with empty home caches. Missing, corrupt or out-of-root models block that method. No sibling imports, global downloads or tracked weights. |
 | R07 | Active · R02, R03 | Enrol the Toshiba execution directory | Mount, capacity and temporary sync/replace verified. Enrol identity and test interruption and safe reconnect on disposable files. No write to the unmounted path. |
 | D01 | Verified · R04, R05 | Channel parser, resolver and confirmation | ID, handle, URL and name fixtures work. Ambiguity prevents unattended selection. |
 | D02 | Verified · D01 | Upload and public-playlist inventory, edge table, CSV and discrepancy ledger | Multi-page replay is idempotent. Foreign uploads excluded from owned totals. Invalid cursor and changing feed recover. |
@@ -25,8 +25,8 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | X01 | Verified · S01 | Manual caption import with timed cues and provenance | Original digest preserved. Numeric Hindi/English text, VTT cue IDs, overlaps, manual/auto and unknown timestamps verified. Missing text does not block reports. |
 | X05 | Active · X01, R05 | Multi-method dispatcher, candidate store and selector | All eligible sources evaluated, reasons preserved, timed response and track-selection fixtures tested for both existing third-party adapters. No unauthorised network calls. Repeated inputs reuse results. One selected transcript drives analysis. |
 | X02 | Blocked · X05, applicable rights | Optional authorised caption adapter | No download without edit rights and budget. Correct original-language track selected. Denial produces a reason without fallback scraping. |
-| X03 | Planned · X05, R03, R06 | Single faster-whisper medium worker and temporary audio lifecycle | Valid text skips speech. Otherwise use the watcher’s CPU settings with permitted audio. Resume interrupted windows, reconcile overlap, remove owned temporary files and preserve the original. |
-| X04 | Planned · X03 | Transcript correctness and recovery checks | Verify English, Hindi and mixed-language fixtures, language override, ordered timestamps, restart and cache reuse. Missing medium weights block only speech. No alternate model or network download. |
+| X03 | Verified · X05, R03, R06 | Single faster-whisper medium worker and temporary audio lifecycle | Valid text skips speech. Otherwise use the watcher’s CPU settings with permitted audio. Resume interrupted windows, reconcile overlap, remove owned temporary files and preserve the original. |
+| X04 | Active · X03 | Transcript correctness and recovery checks | Verify English, Hindi and mixed-language fixtures, language override, ordered timestamps, restart and cache reuse. Missing medium weights block only speech. No alternate model or network download. |
 | I01 | Planned · X05, R05 | Evidence schemas, prompt versions, cache and manual labels | Validate references and reject unsupported claims. Reuse identical chunks. Prompt, model, input or rights changes invalidate affected cache only. |
 | I02 | Blocked · I01, model and rights checks | Optional local text/vision inference | No egress, prompt execution or hidden paid fallback. Quality and memory pilot passes before unattended use. |
 | I03 | Planned · C02, I01, M02 | Eligible analytics, audience, packaging and per-video insights | Test formulas, cohorts, uncertainty and suppression on synthetic data. Real sources require appropriate permissions. No private Studio claims. |
@@ -36,4 +36,4 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | Q01 | Planned · C02, X04, H01, O01, R06 | End-to-end acceptance record | Fault matrix, credential scan, retention audit, no complete videos, no surviving owned temp audio and usable partial reports pass. Explicit exceptions for unavailable optional features. |
 | O03 | Blocked · L01, Q01, O02 | Monitored progressive runs and refresh | Recalculate ETA, pressure, disk and quota from pilot. Enable only approved stages. Report stage gaps and maintain an audit log. |
 
-**Next work** Stage the verified faster-whisper medium snapshot locally and test recovery with authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.
+**Next work** Build the Day 6 evidence and chunk-validation layer with fixtures and manual labels. Hindi and mixed-language correctness still require review on representative authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.

@@ -1,6 +1,6 @@
 # Data dictionary
 
-## Implemented pilot files through Day 4
+## Implemented pilot files through Day 5
 
 The channel directory contains inventory.jsonl, inventory.csv, channel.json and snapshots/<generation>/ metadata receipts. The static report uses UTC. Pilot expiry comes from channel.json. The following paths are relative to that directory.
 
@@ -12,7 +12,8 @@ The channel directory contains inventory.jsonl, inventory.csv, channel.json and 
 | videos/<id>/comments/<pass>/parts/*.jsonl | Latest observed revision per comment_id in the pass. Fields include video_id, parent_id, text, published_at, updated_at, likes, reply_count, collected_at and nullable creator flag. Each reply uses the top-level comment ID as parent. |
 | videos/<id>/comments_state.json | Current pass, status, pages, pending parents, reply gaps, thread and reply totals. creator_replies is a subset of replies. Complete means pagination ended. |
 | videos/<id>/transcripts/<hash>/ | Original file and candidate.json with digest, method, format, source, language, creation time and segments. Each segment has text and millisecond bounds or null for untimed input. Timed subtitle cues preserve optional IDs. |
-| videos/<id>/transcript.json | Selected candidate ID, number of segments, preferred language and ranking policy. A missing file means no selection yet. |
+| videos/<id>/speech/<job>/ | job.json identifies the authorised input by SHA-256, duration, language hint, model revision and settings. windows/ holds checksummed segments with absolute offsets, core and context bounds, processing time and window language. complete.json records the number of finished windows and optional candidate ID. |
+| videos/<id>/transcript.json | Selected candidate ID, number of segments, preferred language and ranking policy. A missing file means no selection yet. Imported text takes priority over a speech result. Machine transcripts reference their job, audio hash, timing settings and quality flags. |
 
 ## Target schema v1
 

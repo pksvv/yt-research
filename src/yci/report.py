@@ -45,9 +45,9 @@ def research_panel(summary, rows):
     <th>Threads / replies</th><th>Collection</th><th>Transcript</th></tr></thead>
     <tbody>{"".join(lines)}</tbody></table></div>
     <p>{summary["caption_flags"]} sampled videos have a positive API caption flag.
-    {summary["imported"]} have an imported transcript. A missing flag cannot rule out other transcript sources.</p>
+    {summary["imported"]} have an imported transcript and {summary.get("transcribed", 0)} have a selected local speech transcript. A missing flag cannot rule out other transcript sources.</p>
     <p>Local text and subtitle imports are enabled. Google caption downloads require caption-edit access.
-    The two third-party adapters accept authorised exports offline. No speech recognition ran in this pilot.</p></section>"""
+    The two third-party adapters accept authorised exports offline. Local speech requires independently supplied audio.</p></section>"""
 
 
 def publish(folder, guard, info, inventory, summary, rows):

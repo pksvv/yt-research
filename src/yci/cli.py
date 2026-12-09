@@ -14,6 +14,11 @@ PILOT = "@casarthakahuja"
 
 
 def execute(args):
+    if args.action == "stage-model":
+        from .speech_model import stage, REVISION
+
+        with lock():
+            return dict(model=str(stage()), revision=REVISION)
     with lock(), drive(args.action == "enrol") as (root, guard):
         if args.action == "enrol":
             print("Toshiba enrolled")
@@ -56,7 +61,14 @@ def execute(args):
                 name,
                 min(args.requests, 5),
             )
-            if args.action in ("sample", "comments", "import-text", "report", "validate"):
+            if args.action in (
+                "sample",
+                "comments",
+                "import-text",
+                "transcribe",
+                "report",
+                "validate",
+            ):
                 details = research(folder, info, records, client, guard, args)
                 summary.update(details)
             if args.action == "report":
@@ -84,6 +96,8 @@ def main():
             "sample",
             "comments",
             "import-text",
+            "stage-model",
+            "transcribe",
         ],
     )
     parser.add_argument("--video")
