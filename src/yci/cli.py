@@ -1,4 +1,5 @@
 import argparse
+from copy import copy
 import json
 import os
 import re
@@ -14,6 +15,11 @@ PILOT = "@casarthakahuja"
 
 
 def execute(args):
+    if args.action == "analyze-demo":
+        from .review_demo import demo
+
+        with lock():
+            return demo()
     if args.action == "stage-model":
         from .speech_model import stage, REVISION
 
@@ -66,16 +72,23 @@ def execute(args):
                 "comments",
                 "import-text",
                 "transcribe",
+                "analyze",
+                "withdraw-review",
                 "report",
                 "validate",
             ):
                 details = research(folder, info, records, client, guard, args)
                 summary.update(details)
-            if args.action == "report":
+            if args.action in ("report", "withdraw-review"):
+                if args.action == "withdraw-review":
+                    report_args = copy(args)
+                    report_args.action = "report"
+                    summary.update(research(folder, info, records, client, guard, report_args))
                 from .report import publish
 
                 publish(folder, guard, info, result, summary, records)
             summary.pop("sample_rows", None)
+            summary.pop("evidence_reviews", None)
             result.update(summary)
         return dict(result, api_calls=client.calls)
 
@@ -96,12 +109,20 @@ def main():
             "sample",
             "comments",
             "import-text",
+            "analyze",
+            "analyze-demo",
+            "withdraw-review",
             "stage-model",
             "transcribe",
         ],
     )
     parser.add_argument("--video")
     parser.add_argument("--source", type=lambda value: Path(value).resolve())
+    parser.add_argument(
+        "--thumbnail",
+        type=lambda value: Path(value).resolve(),
+        help="Local PNG or JPEG bound to the research packet",
+    )
     parser.add_argument("--language", default="und")
     parser.add_argument(
         "--method",

@@ -1,6 +1,7 @@
 """Static HTML using public source values, ordering and basic arithmetic."""
 
 from collections import Counter
+from datetime import datetime, timezone
 from html import escape
 from urllib.parse import quote
 
@@ -50,6 +51,68 @@ def research_panel(summary, rows):
     The two third-party adapters accept authorised exports offline. Local speech requires independently supplied audio.</p></section>"""
 
 
+def evidence_panel(reviews, rows, demo=False):
+    if not reviews:
+        return ""
+    titles = {row["video_id"]: row["title"] for row in rows}
+    reviewed = sum(bool(r["findings"]) for r in reviews.values())
+    blocks = []
+    missing = Counter()
+    for video, result in reviews.items():
+        if not result["findings"]:
+            missing[result["status"]] += 1
+            continue
+        lines = []
+        for finding in result["findings"]:
+            e = finding["evidence"]
+            label = escape(finding["category"].replace("_", " ").capitalize())
+            if "tag" in finding:
+                label += " · " + escape(finding["tag"])
+            kind = escape(finding["kind"])
+            field = e["field"]
+            if field == "thumbnail":
+                source = "Thumbnail region " + ", ".join(f"{v:.2f}" for v in e["region"])
+                prefix = "" if demo else "../videos/" + quote(video, safe="") + "/"
+                url = prefix + "intelligence/images/" + quote(e["sha256"], safe="")
+                left, top, right, bottom = (v * 100 for v in e["region"])
+                position = f"left:{left}%;top:{top}%;width:{right - left}%;height:{bottom - top}%"
+                detail = (
+                    f'<span>{escape(source)}</span><div style="position:relative;width:12rem;max-width:100%">'
+                    f'<img src="{url}" alt="Supplied thumbnail with the cited region outlined" style="width:100%;display:block">'
+                    f'<span aria-hidden="true" style="position:absolute;box-sizing:border-box;border:2px solid #b53220;{position}"></span></div>'
+                )
+            else:
+                source = field.capitalize()
+                if field == "transcript":
+                    source += f" · cue {e['cue'] + 1}"
+                stamp = e.get("start_ms")
+                if stamp is not None:
+                    seconds = stamp // 1000
+                    source += f" · {seconds // 60}:{seconds % 60:02d}"
+                    if not demo:
+                        source = f'<a href="https://www.youtube.com/watch?v={quote(video, safe="")}&amp;t={seconds}s">{source}</a>'
+                detail = f"{source} · <q>{escape(e['quote'])}</q>"
+            lines.append(
+                f"<li><b>{label}</b> ({kind}, {escape(finding['method'])}) · {detail}</li>"
+            )
+        flags = " · ".join(escape(f.replace("_", " ")) for f in result.get("quality_flags", []))
+        blocks.append(
+            f"<details{' open' if demo else ''}><summary>{escape(titles.get(video, video))}</summary>"
+            + f"<p>Review valid until {escape(result['expires_at'])}.</p>"
+            + (f"<p>{flags}</p>" if flags else "")
+            + "<ul>"
+            + "".join(lines)
+            + "</ul></details>"
+        )
+    gaps = " · ".join(f"{escape(reason)} ({n})" for reason, n in sorted(missing.items()))
+    return (
+        f"<section><h2>Per-video findings</h2><p>{reviewed} of {len(reviews)} videos checked have cited findings.</p>"
+        + (f"<p>{gaps}</p>" if gaps else "")
+        + "".join(blocks)
+        + "</section>"
+    )
+
+
 def publish(folder, guard, info, inventory, summary, rows):
     channel = info["channel"]
     stats = channel.get("statistics", {})
@@ -95,9 +158,18 @@ def publish(folder, guard, info, inventory, summary, rows):
     )
     stamp = max((r["observed_at"] for r in rows), default=info.get("collected_at", ""))
     coverage = f"{fmt(len(rows))} of {fmt(summary['eligible'])}"
+    deadlines = [
+        info["expires_at"],
+        *(r["expires_at"] for r in summary.get("evidence_reviews", {}).values() if r["findings"]),
+    ]
+    refresh_by = (
+        min(datetime.fromisoformat(value) for value in deadlines)
+        .astimezone(timezone.utc)
+        .isoformat(timespec="minutes")
+    )
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
 <title>{title} · Channel research</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f6f2;color:#192e36;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}}
@@ -125,10 +197,11 @@ footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@
 <p>{summary["pending"]} pending · {summary["omitted_or_external"]} omitted or external · {len(rows) - len(views)} missing view counts.</p>
 <p>Video rankings show public comment counters. The research sample tracks separately collected threads and replies. Shorts and long videos appear together.</p></section></div>
 {research_panel(summary, rows)}
+{evidence_panel(summary.get("evidence_reviews", {}), rows)}
 <section><h2>Most viewed videos</h2><p>Lifetime public views favour older releases. This ranking does not adjust for age or format.</p>{table(ranked[:10])}</section>
 <section><h2>Latest releases</h2>{table(recent[:10])}</section>
 <section><details><summary>Browse all {fmt(len(rows))} videos by publication date</summary>{table(recent)}</details></section>
-<footer>Source · YouTube Data API v3. Channel counters observed {escape(info.get("collected_at", "")[:10])}. Subscriber totals may be rounded.
+<footer>Inventory source · YouTube Data API v3. Channel counters observed {escape(info.get("collected_at", "")[:10])}. Subscriber totals may be rounded.
 Mean views use {fmt(len(views))} available counts. A dash means unavailable. Dates use UTC.
-Generated {now().date()} · Refresh or remove before {escape(info["expires_at"][:10])}.</footer></main></body></html>"""
+Generated {now().date()} · Refresh or remove before {escape(refresh_by)}.</footer></main></body></html>"""
     atomic(folder / "reports" / "index.html", document.encode(), guard)

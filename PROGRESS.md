@@ -67,3 +67,13 @@ Verified the launchd worker and staged only its faster-whisper medium model in t
 These are short synthetic quality checks. Peak process RSS across the three runs was 1,890 MiB. Replays decoded zero windows. A real two-window test with an empty temporary home exited after the first durable receipt. Restart decoded only the remaining window, preserved the first receipt byte-for-byte and left no worker-created audio file. The deliberately killed Python process emitted a resource-tracker warning for a semaphore during cleanup. This was a process-exit test, not a physical power-loss test.
 
 33 automated tests passed. The speech tests include source changes, corrupt model and window checksums, a missing model, disk reserve, daily budget, watcher contention, caption priority, silence and word ownership across an overlap. The Toshiba pilot still has zero real transcripts. Day 6 can proceed with evidence-linked chunks and manual labels on fixtures.
+
+## 11 December 2026 · Day 6 evidence and per-video research
+
+Implemented local analysis, claim categories, reviewer tags, source and permission checks, chunk reuse and per-video synthesis. Each finding cites a text span or a verified thumbnail region. Results distinguish deterministic observations and human interpretations. Time links preserve the original cue start. Source selection changes, permission expiry, rubric changes and withdrawal suppress obsolete findings on the next report build.
+
+The synthetic rainfall lesson yielded eight findings across three chunks. Replaying it reused all three. The Toshiba run checked all 12 sampled videos and found zero with eligible research inputs. Analyze, validate and report each completed with zero API calls. The pilot report continues to show 1,817 owned videos, 442 collected top-level comments and 80 replies.
+
+41 tests passed. Day 6 tests exercise cross-chunk Hindi text, scoped cache reuse, evidence mismatches, hostile source text, corrupt receipts and images, interrupted publication, expiry, changed source selection and the full CLI withdrawal flow. The next scheduled milestone is channel synthesis and a supervised scheduler trial. Real transcript coverage, source retention cleanup and physical restart testing remain open.
+
+Offline Chrome checks at 390 and 1280 pixels verified the eight demo findings, the thumbnail preview, the empty pilot findings section and page widths.

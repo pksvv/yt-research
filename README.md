@@ -2,7 +2,7 @@
 
 **Decision brief · 8 December 2026 · discovery complete, implementation in progress**
 
-The Day 5 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+The Day 6 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
 
 ```sh
 ./yci status
@@ -15,6 +15,10 @@ The Day 5 CLI resolves a channel, pages through uploads and public playlists, an
 ```
 
 Discovery resumes the active scan. Validation reconstructs the index from receipts without contacting Google. See [current operations](OPERATIONS.md) and [progress](PROGRESS.md).
+
+## Per-video research
+
+Run `./yci analyze-demo` for a local example with eight cited findings from a synthetic rainfall lesson. Run `./yci analyze` to check the pilot sample. The 11 December check found all 12 videos awaiting eligible research material. The [operations guide](OPERATIONS.md#per-video-research) covers packets, reviewer labels and withdrawal.
 
 ## First inventory
 

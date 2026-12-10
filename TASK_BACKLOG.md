@@ -1,6 +1,6 @@
 # Persistent implementation backlog
 
-**9 December 2026** · The local medium speech worker and checkpoint recovery passed synthetic tests. See PROGRESS.md for evidence.
+**11 December 2026** · Day 6 source-linked review and per-video synthesis passed the fixture and pilot coverage checks. See PROGRESS.md for evidence.
 Update status, date, commit and evidence at each milestone. Dependencies refer to the IDs below. Use planned, active, blocked, verified or deferred. A test in another repository cannot close an engine task.
 
 | ID | Status and dependency | Deliverable | Acceptance test |
@@ -27,7 +27,7 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | X02 | Blocked · X05, applicable rights | Optional authorised caption adapter | No download without edit rights and budget. Correct original-language track selected. Denial produces a reason without fallback scraping. |
 | X03 | Verified · X05, R03, R06 | Single faster-whisper medium worker and temporary audio lifecycle | Valid text skips speech. Otherwise use the watcher’s CPU settings with permitted audio. Resume interrupted windows, reconcile overlap, remove owned temporary files and preserve the original. |
 | X04 | Active · X03 | Transcript correctness and recovery checks | Verify English, Hindi and mixed-language fixtures, language override, ordered timestamps, restart and cache reuse. Missing medium weights block only speech. No alternate model or network download. |
-| I01 | Planned · X05, R05 | Evidence schemas, prompt versions, cache and manual labels | Validate references and reject unsupported claims. Reuse identical chunks. Prompt, model, input or rights changes invalidate affected cache only. |
+| I01 | Verified · X05, R05 | Evidence schemas, prompt versions, cache and manual labels | Validate references and reject unsupported claims. Reuse identical chunks. Prompt, model, input or rights changes invalidate affected cache only. |
 | I02 | Blocked · I01, model and rights checks | Optional local text/vision inference | No egress, prompt execution or hidden paid fallback. Quality and memory pilot passes before unattended use. |
 | I03 | Planned · C02, I01, M02 | Eligible analytics, audience, packaging and per-video insights | Test formulas, cohorts, uncertainty and suppression on synthetic data. Real sources require appropriate permissions. No private Studio claims. |
 | H01 | Planned · I03 | Channel synthesis and opportunity report | Support claims with evidence, distinguish observed and inferred. When sufficient, validate 30 distinct ideas with all required fields and 30 calendar days. Otherwise publish a candid partial report. |
@@ -36,4 +36,4 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | Q01 | Planned · C02, X04, H01, O01, R06 | End-to-end acceptance record | Fault matrix, credential scan, retention audit, no complete videos, no surviving owned temp audio and usable partial reports pass. Explicit exceptions for unavailable optional features. |
 | O03 | Blocked · L01, Q01, O02 | Monitored progressive runs and refresh | Recalculate ETA, pressure, disk and quota from pilot. Enable only approved stages. Report stage gaps and maintain an audit log. |
 
-**Next work** Build the Day 6 evidence and chunk-validation layer with fixtures and manual labels. Hindi and mixed-language correctness still require review on representative authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.
+**Next work** Day 7 channel synthesis, opportunity coverage and supervised scheduling depend on eligible evidence and operational readiness. Day 6 review commands and cache validation passed on fixtures. Hindi and mixed-language correctness still require review on representative authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.

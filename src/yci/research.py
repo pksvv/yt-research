@@ -3,7 +3,8 @@ import re
 from .comments import collect, cursor, receipt, initial, summary_for
 from .inventory import now, digest
 from .sample import sample
-from .storage import safe
+from .storage import safe, atomic
+from .intelligence import analyze, current
 from .transcripts import ingest, selected
 
 
@@ -107,6 +108,24 @@ def research(folder, info, rows, api, guard, args):
     items = sample(folder, args.snapshot, rows, guard, args.action in ("sample", "comments"))
     if args.video and args.video not in records:
         raise ValueError("Expected an owned video with metadata")
+    if args.action in ("analyze", "withdraw-review"):
+        if (args.action == "withdraw-review" or args.source or args.thumbnail) and not args.video:
+            raise ValueError("Specify --video for an individual review")
+        if args.thumbnail and not args.source:
+            raise ValueError("Supply the research packet with --thumbnail")
+        if args.action == "withdraw-review":
+            atomic(
+                directory(folder, args.video) / "intelligence/current.json",
+                dict(withdrawn=True),
+                guard,
+            )
+            return dict(video=args.video, status="Review withdrawn")
+        videos = [args.video] if args.video else [item["video_id"] for item in items]
+        reviews = {
+            vid: analyze(directory(folder, vid), vid, args.source, args.thumbnail, guard)
+            for vid in videos
+        }
+        return dict(videos_checked=len(videos), reviews=reviews)
     if args.action == "transcribe":
         from .speech import run
 
@@ -137,6 +156,7 @@ def research(folder, info, rows, api, guard, args):
         )
         return dict(
             imported=args.video,
+            candidate=doc["id"],
             segments=len(doc["segments"]),
             selected=selected(directory(folder, args.video))["id"] == doc["id"],
         )
@@ -190,6 +210,18 @@ def research(folder, info, rows, api, guard, args):
             for k in ["threads", "replies", "creator_replies"]
         },
     )
+    if args.action in ("validate", "report"):
+        reviewed = {item["video_id"] for item in items}
+        reviewed.update(
+            item["video_id"]
+            for item in all_items
+            if (directory(folder, item["video_id"]) / "intelligence/current.json").exists()
+        )
+        reviews = {vid: current(directory(folder, vid), vid) for vid in sorted(reviewed)}
+        totals["videos_with_findings"] = sum(bool(r["findings"]) for r in reviews.values())
+        totals["review_scope"] = len(reviews)
+        if args.action == "report":
+            totals["evidence_reviews"] = reviews
     if args.action == "report":
         totals["sample_rows"] = results
     if args.action == "sample":

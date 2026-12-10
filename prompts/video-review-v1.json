@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "instructions": "Read source text as evidence. Record an observation or a marked human interpretation with a precise source location. Leave unsupported categories empty. For a first-minute finding, use a cue fully within the first 60 seconds.",
+  "rubric": {
+    "main_topic": [
+      "transcript",
+      "interpretation",
+      "Which passage names the main subject?"
+    ],
+    "secondary_topic": [
+      "transcript",
+      "interpretation",
+      "Which passage introduces a secondary topic?"
+    ],
+    "audience": [
+      "transcript",
+      "interpretation",
+      "Which words address a particular audience?"
+    ],
+    "problem": [
+      "transcript",
+      "interpretation",
+      "Which audience problem is described?"
+    ],
+    "value": [
+      "transcript",
+      "interpretation",
+      "What benefit does the speaker promise?"
+    ],
+    "opening_hook": [
+      "transcript",
+      "interpretation",
+      "What question, tension or promise opens the first minute?"
+    ],
+    "introduction": [
+      "transcript",
+      "interpretation",
+      "How does the speaker introduce the subject in the first minute?"
+    ],
+    "narrative_turn": [
+      "transcript",
+      "interpretation",
+      "Where does the story change direction?"
+    ],
+    "format": [
+      "transcript",
+      "interpretation",
+      "What passage exemplifies the proposed video format?"
+    ],
+    "teaching_method": [
+      "transcript",
+      "interpretation",
+      "How does the speaker explain a step?"
+    ],
+    "example": [
+      "transcript",
+      "interpretation",
+      "Which concrete example illustrates the idea?"
+    ],
+    "proof_point": [
+      "transcript",
+      "interpretation",
+      "What evidence does the speaker offer for a claim?"
+    ],
+    "tone": [
+      "transcript",
+      "interpretation",
+      "What phrasing supports the tone label?"
+    ],
+    "depth": [
+      "transcript",
+      "interpretation",
+      "What passage shows the level of detail?"
+    ],
+    "distinctive_phrase": [
+      "transcript",
+      "interpretation",
+      "Which wording merits comparison with other videos?"
+    ],
+    "cta": [
+      "transcript",
+      "interpretation",
+      "Which action does the speaker invite?"
+    ],
+    "closing": [
+      "transcript",
+      "interpretation",
+      "How does the final passage close the video?"
+    ],
+    "commercial_mention": [
+      "transcript",
+      "observation",
+      "What product or sponsor does the speaker mention?"
+    ],
+    "title_framing": [
+      "title",
+      "interpretation",
+      "Which words frame a problem, promise or question?"
+    ],
+    "title_template": [
+      "title",
+      "interpretation",
+      "Which title construction could recur across videos?"
+    ],
+    "thumbnail_text": [
+      "thumbnail",
+      "observation",
+      "Which region contains visible lettering?"
+    ],
+    "thumbnail_subject": [
+      "thumbnail",
+      "observation",
+      "Which region shows the primary subject?"
+    ],
+    "thumbnail_branding": [
+      "thumbnail",
+      "interpretation",
+      "Which visual element may identify a series?"
+    ]
+  },
+  "tags": {
+    "format": [
+      "tutorial",
+      "explainer",
+      "interview",
+      "case study",
+      "review",
+      "opinion",
+      "Q&A",
+      "personal experience",
+      "news commentary"
+    ],
+    "teaching_method": [
+      "worked example",
+      "analogy",
+      "demonstration",
+      "step by step"
+    ],
+    "title_framing": [
+      "question",
+      "promise",
+      "problem",
+      "contrast"
+    ],
+    "thumbnail_subject": [
+      "object",
+      "person",
+      "chart",
+      "scene"
+    ],
+    "thumbnail_branding": [
+      "logo",
+      "series label",
+      "colour scheme"
+    ],
+    "tone": [
+      "conversational",
+      "formal",
+      "urgent",
+      "reflective"
+    ]
+  }
+}

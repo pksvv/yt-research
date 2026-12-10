@@ -1,6 +1,6 @@
 # Operations contract
 
-## Day 5 commands available now
+## Day 6 commands available now
 
 Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. Inventory and collection use the standard library. Speech uses the pinned optional runtime. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 
@@ -76,6 +76,31 @@ Replace VIDEO_ID with the matching owned video and supply audio you have permiss
 The worker checks the configured system transcription watcher before each new window and between returned segments. A busy watcher, exhausted daily budget, or missing drive pauses progress. Repeat the same command to resume. The budget counts attempted audio including overlap, up to 30 minutes per Asia/Kolkata day. A completed window is free to replay. FFmpeg decodes mono 16 kHz samples into RAM. Five-minute cores include one second of context on each available side. A word belongs to the core containing its midpoint. Source files are never deleted.
 
 Use `.venv/bin/python -I tools/smoke_speech.py` for the three synthetic language samples and `.venv/bin/python -I tools/smoke_resume.py` for a short real-decoder interruption test. Both use temporary project development folders and the same daily speech budget. No test writes to the channel folder. Inspect the original audio before relying on Hindi or mixed-language output.
+
+## Per-video research
+
+`./yci analyze-demo` builds a synthetic example under `workspace/dev/day6/`. Open index.html for the findings, review.json for a complete input example, and chart.png for the reference image. Its fixture expiry applies only to that original synthetic material.
+
+To review an owned video, prepare a UTF-8 JSON file with its video_id, scope set to independent-local-research, a permission reference or description covering local analysis and report excerpts, and an expires_at timestamp with a timezone. Supply at least one of the following fields.
+
+| Field | Input |
+|---|---|
+| title | An independently supplied title. |
+| transcript_id | The currently selected candidate ID. The import-text response returns candidate. For an existing selection, see videos/<id>/transcript.json. |
+| thumbnail_sha256 | SHA-256 of the independently supplied PNG or JPEG. Pass the file with --thumbnail on the first import. |
+
+Labels are optional. The [rubric](prompts/video-review-v1.json) lists categories, allowed tags and reviewer questions. A text label contains code, a zero-based cue index (zero for a title), a zero-based Unicode character offset within the cue, and the exact quote, up to 240 characters. A thumbnail label contains code and region as [left, top, right, bottom] from 0 to 1. Use tag for a supported classification. The report displays cue numbers starting at one. Transcript links use the start of the cited cue.
+
+```sh
+./yci analyze --video=VIDEO_ID --source /absolute/path/review.json --thumbnail /absolute/path/image.png
+./yci analyze --video=VIDEO_ID
+./yci validate
+./yci report
+```
+
+Omit --thumbnail for a text-only packet. Running analyze without flags checks the frozen sample. Each completed video result is published with one atomic pointer update. Rerunning the same packet reuses its chunks. A changed selected transcript needs a packet bound to the new candidate ID. Use `./yci withdraw-review --video=VIDEO_ID` to disable the active review and rebuild the dashboard. If the rebuild is interrupted, repeat the command. Rebuild or remove static reports by the earliest displayed expiry. Historical cache deletion remains part of the retention backlog.
+
+The default extraction identifies numeric title text, question marks, and the first and last supplied transcript passages. Reviewers assign semantic tags. The validator checks exact textual anchors and image identity and geometry. Assessing whether a cited passage or image region supports a human interpretation remains a reviewer task.
 
 ## Future scheduled deployment
 

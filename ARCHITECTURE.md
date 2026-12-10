@@ -6,6 +6,22 @@ Start with one Python process, one channel, one writer and ordinary files. The f
 
 **Day 5 implementation.** The manual CLI now covers discovery, metadata, a frozen sample, comment and reply pagination, authorised local transcript imports and HTML publication. The [pilot dictionary](DATA_DICTIONARY.md) identifies implemented files. The diagrams include planned stages. The speech worker runs manually on an authorised local file. It checks the watcher before inference, decodes bounded PCM windows in RAM and writes checksummed text receipts to the enrolled drive. Live caption providers and scheduling remain inactive.
 
+## Per-video research
+
+The Day 6 CLI validates independently supplied review material and publishes cited observations and reviewer interpretations. Each result binds the input, scope, prompt, engine and schema to the chunks used for that video.
+
+```mermaid
+flowchart LR
+    A["Review packet and permission"] --> B{"Current and eligible?"}
+    S["Selected cues, supplied title or local image"] --> B
+    B -->|Yes| C["Validate quotes, cue offsets and image regions"]
+    C --> D["Read or write per-chunk findings"]
+    D --> E["Deduplicate findings and commit video result"]
+    E --> F["Recheck scope and sources on report build"]
+    B -->|Source gap| G["Record coverage in the report"]
+    F --> H["Display quotations, timestamps and image references"]
+```
+
 ## System overview
 
 ![A manual command or scheduled job starts one Python process. It checks storage and budgets, accepts permitted inputs, processes them locally and builds reports from validated files.](docs/diagrams/system.png)

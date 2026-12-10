@@ -2,7 +2,7 @@
 
 **8 December 2026 · implementation in progress**
 
-The architecture is approved. The Day 4 pilot has completed comment pagination and tested offline text imports. Day 5 staged and tested the local medium speech worker. Real transcript coverage remains unavailable. Day numbers identify milestones. See the backlog for current implementation status.
+The architecture is approved. The Day 4 pilot has completed comment pagination and tested offline text imports. Day 5 staged and tested the local medium speech worker. Day 6 delivered per-video evidence capture, manual labels and cache validation. The pilot still needs eligible inputs for storytelling analysis. Day numbers identify milestones. See the backlog for current implementation status.
 
 ## Delivery sequence
 

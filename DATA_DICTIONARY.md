@@ -1,6 +1,6 @@
 # Data dictionary
 
-## Implemented pilot files through Day 5
+## Implemented pilot files through Day 6
 
 The channel directory contains inventory.jsonl, inventory.csv, channel.json and snapshots/<generation>/ metadata receipts. The static report uses UTC. Pilot expiry comes from channel.json. The following paths are relative to that directory.
 
@@ -13,6 +13,11 @@ The channel directory contains inventory.jsonl, inventory.csv, channel.json and 
 | videos/<id>/comments_state.json | Current pass, status, pages, pending parents, reply gaps, thread and reply totals. creator_replies is a subset of replies. Complete means pagination ended. |
 | videos/<id>/transcripts/<hash>/ | Original file and candidate.json with digest, method, format, source, language, creation time and segments. Each segment has text and millisecond bounds or null for untimed input. Timed subtitle cues preserve optional IDs. |
 | videos/<id>/speech/<job>/ | job.json identifies the authorised input by SHA-256, duration, language hint, model revision and settings. windows/ holds checksummed segments with absolute offsets, core and context bounds, processing time and window language. complete.json records the number of finished windows and optional candidate ID. |
+| videos/<id>/intelligence/inputs/ | Content-addressed review packets with source bindings, permission, scope, expiry and optional manual labels. |
+| videos/<id>/intelligence/images/ | Supplied thumbnail bytes stored under their SHA-256. Regions are normalised coordinates. |
+| videos/<id>/intelligence/chunks/ | Checksummed findings and source spans. Each cache key includes input, affected labels, permission scope, rubric, engine and settings. |
+| videos/<id>/intelligence/results/ | Verified per-video findings, chunk references, input digest, source quality flags and expiry. |
+| videos/<id>/intelligence/current.json | Active packet and result digests, or a withdrawal marker. |
 | videos/<id>/transcript.json | Selected candidate ID, number of segments, preferred language and ranking policy. A missing file means no selection yet. Imported text takes priority over a speech result. Machine transcripts reference their job, audio hash, timing settings and quality flags. |
 
 ## Target schema v1

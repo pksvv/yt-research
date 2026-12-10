@@ -18,3 +18,7 @@ The new offline importer adapts text cleanup, tag removal and snippet mapping fr
 ## Day 5 local speech
 
 The worker uses the model and CPU settings from brain.p2p/transcribe_watch.py, working file SHA-256 c41c9e393c9b42abc6f5e803a712194d328f645550f38c870d5bb166a4922956. The model is Systran/faster-whisper-medium revision 08e178d48790749d25932bbc082711ddcfdfbc4f. The four pinned SHA-256 values are in src/yci/speech_model.py. Staged files are ordinary local files under models/. Packages and bundled licenses are installed from the versions in requirements-speech.txt into .venv/. Homebrew Python, FFmpeg, ffprobe and macOS launchctl are host executables. The development smoke scripts additionally use the installed eSpeak NG. No sibling code is imported at runtime.
+
+## Day 6 analysis
+
+The versioned local rubric adapts review questions from video-factory/prompts/brains/research.md, hook.md, thumbnail.md and cta.md. The local chunker uses the 1,200-character target from astro-remedy/services/transcript_acquisition/processing.py and preserves indices into original cues. The design follows the untrusted-source treatment from brain.p2p/youtube_worker.py. The CLI uses deterministic extractors and local human labels. All implementation files and the rubric reside under the project root.
