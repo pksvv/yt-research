@@ -39,6 +39,8 @@ def idle():
         ["/bin/launchctl", "print", "system/com.vipul.brain.transcribe-watch"], capture_output=True
     )
     state = re.search(rb"^\s*state = (.+)$", result.stdout, re.M)
+    if result.returncode and b"could not find service" in result.stderr.lower():
+        return
     if result.returncode or not state:
         raise ValueError("Cannot verify launchd transcription watcher state")
     if state[1].strip() != b"not running":
@@ -216,6 +218,7 @@ def run(
     guard,
     preferred=None,
     *,
+    prefer_caption=True,
     loader=load,
     infer_fn=infer,
     probe=duration,
@@ -225,7 +228,7 @@ def run(
     after=lambda: None,
 ):
     current = selected(base)
-    if current and current["method"] != METHOD:
+    if prefer_caption and current and current["method"] != METHOD:
         return dict(speech="skipped", reason="Usable transcript already selected")
     if source is None or not source.is_file():
         raise ValueError("Supply authorised local audio with --source")

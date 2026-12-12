@@ -168,6 +168,13 @@ def publish(folder, guard, info, inventory, summary, rows):
         .astimezone(timezone.utc)
         .isoformat(timespec="minutes")
     )
+    platform_panel = ""
+    workspace = folder.parent.parent
+    if (workspace / "platform/queue.sqlite3").is_file():
+        from .platform.channel import panel
+        from .platform.repository import local
+        with local(workspace, guard) as repository:
+            platform_panel = panel(repository, channel["id"], rows)
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
@@ -197,6 +204,7 @@ footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@
 <section><h2>What this covers</h2><p>{inventory["playlists"]} public playlists and the uploads feed yielded {fmt(inventory["videos"])} distinct IDs. {inventory["unknown"]} have unknown ownership and are excluded.</p>
 <p>{summary["pending"]} pending · {summary["omitted_or_external"]} omitted or external · {len(rows) - len(views)} missing view counts.</p>
 <p>Video rankings show public comment counters. The research sample tracks separately collected threads and replies. Shorts and long videos appear together.</p></section></div>
+{platform_panel}
 {strategy_panel(summary, rows)}
 {research_panel(summary, rows)}
 {evidence_panel(summary.get("evidence_reviews", {}), rows)}

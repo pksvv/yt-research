@@ -172,7 +172,7 @@ def research(folder, info, rows, api, guard, args):
             audit(directory(folder, item["video_id"]))
             selected(directory(folder, item["video_id"]))
     if args.action == "comments":
-        videos = [args.video] if args.video else [x["video_id"] for x in items]
+        videos = [args.video] if args.video else list(records) if getattr(args,"all_videos",False) else [x["video_id"] for x in items]
         gen = now().date().isoformat() if args.new_pass else "initial"
         remaining = args.max_comments
         queue = []

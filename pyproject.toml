@@ -6,3 +6,18 @@ dependencies = []
 
 [project.scripts]
 yci = "yci.cli:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+captions = ["youtube-transcript-api>=1.2.4,<2", "yt-dlp>=2026.3.17"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1"]
+test = ["ruff>=0.12,<1", "httpx>=0.28,<1", "pglast>=7,<9"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

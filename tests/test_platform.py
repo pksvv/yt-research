@@ -1,0 +1,157 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+from yci.platform.analysis import analyze, validate
+from yci.platform.http import create_app
+from yci.platform.providers import Artifact, Failure, transcript_api, subtitles
+from yci.platform.repository import local
+from yci.platform.service import Transcription, request, process, result
+
+
+class PlatformTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.sdk = Transcription(lambda: local(self.root, lambda: None))
+        self.env = patch.dict(os.environ, {"YCI_CAPTIONS_PERMITTED": "1"})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
+    def test_fallback_original_timing_cache_recovery(self):
+        raw = b"WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nRead the label\n\n00:00:01.000 --> 00:00:04.000\nthe label twice\n"
+        with self.sdk.repository() as r:
+            spec = request("https://youtu.be/abcdefghijk", language="en", duration=4)
+            key = r.save_job(spec)["id"]
+            r.state(key, "running", tries=1)
+            built = Mock(side_effect=Failure("captions_unavailable"))
+            adapters = {
+                "youtube-transcript-api": built,
+                "yt-dlp": lambda *a: Artifact(raw, "vtt", "en", "manual"),
+            }
+            self.assertEqual(process(r, key, adapters)["state"], "complete")
+            second = r.save_job(dict(spec, providers=["yt-dlp"]))["id"]
+            self.assertEqual(process(r, second, {})["state"], "complete")
+            doc = result(r, key)
+            self.assertEqual(doc["raw_text"].encode(), raw)
+            self.assertEqual(
+                doc["segments"][1],
+                dict(id="s2", text="twice", start_ms=1000, end_ms=4000),
+            )
+            self.assertEqual(doc["quality"]["covered_ms"], 4000)
+            self.assertEqual(built.call_count, 1)
+            self.assertEqual(process(r, key, {})["tries"], 2)
+
+    def test_access_denial_stops_network_and_transient_retries(self):
+        with self.sdk.repository() as r:
+            key = r.save_job(request("abcdefghijk"))["id"]
+            fallback = Mock()
+            first = Mock(side_effect=Failure("rate_limited", True, True))
+            self.assertEqual(
+                process(r, key, {"youtube-transcript-api": first, "yt-dlp": fallback})[
+                    "state"
+                ],
+                "retry_pending",
+            )
+            self.assertEqual(process(r, key, {})["tries"], 1)
+            fallback.assert_not_called()
+
+    def test_import_and_budgeted_analysis(self):
+        path = self.root / "test.txt"
+        path.write_text("लागत की तुलना करें। Compare costs.")
+        key = self.sdk.submit(path=path, language="hi")
+        self.assertEqual(self.sdk.work(key=key)[0]["state"], "complete")
+        self.assertIsNone(self.sdk.transcript(key)["segments"][0]["start_ms"])
+        finding = dict(
+            category="recommendation",
+            statement="Compare costs",
+            attribution="creator",
+            quote="Compare costs.",
+            evidence_id="s1",
+        )
+        send = Mock(
+            return_value=(
+                json.dumps({"findings": [finding]}),
+                (120, 45),
+                "fixture-model",
+            )
+        )
+        with (
+            self.sdk.repository() as r,
+            patch.dict(
+                os.environ,
+                {
+                    "YCI_ALLOW_AI": "1",
+                    "OPENAI_MODEL": "fixture",
+                    "LLM_PRIMARY_PROVIDER": "openai",
+                    "OPENAI_INPUT_USD_PER_M": "1",
+                    "OPENAI_OUTPUT_USD_PER_M": "2",
+                    "YCI_AI_BUDGET_USD": "0.001",
+                },
+            ),
+        ):
+            with self.assertRaisesRegex(Failure, "budget_exhausted"):
+                analyze(r, key, send=send)
+            with patch.dict(os.environ, {"YCI_AI_BUDGET_USD": "0.1"}):
+                self.assertEqual(analyze(r, key, send=send), analyze(r, key, send=send))
+                send.assert_called_once()
+                self.assertAlmostEqual(
+                    r.db.execute("select sum(cost) from usage").fetchone()[0], 0.00021
+                )
+        with self.assertRaises(ValueError):
+            validate(
+                {"findings": [dict(finding, quote="imagined")]},
+                [{"id": "s1", "text": "Compare costs.", "kind": "creator"}],
+            )
+
+    def test_rest_consumer_shares_sdk_and_rejects_paths(self):
+        from fastapi.testclient import TestClient
+
+        token = "t" * 32
+        http = TestClient(create_app(self.sdk, token))
+        self.assertEqual(http.get("/providers").status_code, 401)
+        http.headers.update({"Authorization": "Bearer " + token})
+        self.assertEqual(
+            http.post("/jobs", json={"source": "/etc/hosts"}).status_code, 422
+        )
+        self.assertEqual(http.post("/jobs", content=b"x" * 4100).status_code, 413)
+        response = http.post("/jobs", json={"source": "abcdefghijk"})
+        self.assertEqual(response.status_code, 202)
+        vid = response.json()["id"]
+        self.assertEqual(self.sdk.status(vid)["state"], "pending")
+        path = self.root / "subtitle.txt"
+        path.write_text("Synthetic speech")
+        key = self.sdk.submit(path=path)
+        self.sdk.work(key=key)
+        self.assertEqual(
+            http.get(f"/jobs/{key}/transcript?form=clean").json(),
+            {"text": "Synthetic speech"},
+        )
+
+    def test_caption_adapters(self):
+        track = Mock(language_code="hi", is_generated=False)
+        track.fetch.return_value.to_raw_data.return_value = [
+            dict(start=0, duration=1, text="हिंदी")
+        ]
+        with patch("youtube_transcript_api.YouTubeTranscriptApi") as factory:
+            factory.return_value.list.return_value = [track]
+            self.assertEqual(transcript_api("abcdefghijk", ["hi"], 10).language, "hi")
+        with patch("yt_dlp.YoutubeDL") as factory:
+            client = factory.return_value.__enter__.return_value
+            client.extract_info.return_value = {
+                "subtitles": {
+                    "en": [
+                        {"ext": "srt", "url": "https://www.youtube.com/api/timedtext"}
+                    ]
+                }
+            }
+            client.urlopen.return_value.__enter__.return_value.read.return_value = (
+                b"subtitle"
+            )
+            self.assertEqual(subtitles("abcdefghijk", ["en"], 10).raw, b"subtitle")
+            self.assertTrue(factory.call_args.args[0]["skip_download"])
+            self.assertFalse(client.extract_info.call_args.kwargs["download"])

@@ -8,14 +8,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
-from .storage import RUNTIME, atomic, safe
+from .storage import ROOT, RUNTIME, atomic, safe
 
 
 def credential():
     key = os.getenv('YOUTUBE_API_KEY')
     if not key:
-        source = Path.home() / 'PycharmProjects/PythonProject/.env'
-        match = re.search(r'''(?m)^\s*(?:export\s+)?YOUTUBE_API_KEY\s*=\s*["']?(AIza[\w-]{35})["']?\s*(?:#.*)?$''', source.read_text())
+        source = safe(ROOT / '.env')
+        match = re.search(r'''(?m)^\s*(?:export\s+)?YOUTUBE_API_KEY\s*=\s*["']?(AIza[\w-]{35})["']?\s*(?:#.*)?$''', source.read_text() if source.is_file() else '')
         key = match[1] if match else ''
     if not re.fullmatch(r'[A-Za-z0-9_-]{20,100}', key):
         raise ValueError('No usable YouTube key')

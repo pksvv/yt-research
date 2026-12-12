@@ -53,7 +53,7 @@ def execute(args):
 def step(args, root, guard, client):
     target = safe(root / "active.json")
     saved = json.loads(target.read_bytes()) if target.exists() else None
-    if args.action == "discover" and not saved:
+    if args.action == "discover" and (not saved or (args.subject and args.subject not in (saved["subject"], saved["id"]))):
         subject = args.subject or PILOT
         channel = resolve(client, subject)
         saved = dict(id=channel["id"], subject=subject)
@@ -131,6 +131,9 @@ def step(args, root, guard, client):
 
 def main():
     os.umask(0o077)
+    if sys.argv[1:2] == ["platform"]:
+        from .platform.commands import main as platform_main
+        return platform_main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="yci", description="Toshiba channel inventory")
     parser.add_argument(
         "action",
@@ -162,6 +165,7 @@ def main():
             "transcribe",
         ],
     )
+    parser.add_argument("--all-videos", action="store_true", help="Progress comments beyond the frozen sample")
     parser.add_argument("--video")
     parser.add_argument("--max-videos", type=int, default=10, choices=range(1, 11), metavar="1-10")
     parser.add_argument("--offline", action="store_true", help="Run with zero API requests")

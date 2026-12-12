@@ -28,3 +28,14 @@ __pycache__/
 config/*.local.*
 build/
 dist/
+*.sqlite*
+*.db
+*.vtt
+*.srt
+*.flac
+*.ogg
+*.aiff
+*.mov
+*.gguf
+*.parquet
+.ruff_cache/
