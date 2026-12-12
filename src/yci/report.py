@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 from html import escape
 from urllib.parse import quote
 
-from .inventory import now
+from .inventory import now, digest
+from .strategy import panel as strategy_panel
 from .storage import atomic
 
 
@@ -93,11 +94,11 @@ def evidence_panel(reviews, rows, demo=False):
                         source = f'<a href="https://www.youtube.com/watch?v={quote(video, safe="")}&amp;t={seconds}s">{source}</a>'
                 detail = f"{source} · <q>{escape(e['quote'])}</q>"
             lines.append(
-                f"<li><b>{label}</b> ({kind}, {escape(finding['method'])}) · {detail}</li>"
+                f"<li id='finding-{quote(video, safe='')}-{digest(finding)}'><b>{label}</b> ({kind}, {escape(finding['method'])}) · {detail}</li>"
             )
         flags = " · ".join(escape(f.replace("_", " ")) for f in result.get("quality_flags", []))
         blocks.append(
-            f"<details{' open' if demo else ''}><summary>{escape(titles.get(video, video))}</summary>"
+            f"<details id='review-{quote(video, safe='')}'{' open' if demo else ''}><summary>{escape(titles.get(video, video))}</summary>"
             + f"<p>Review valid until {escape(result['expires_at'])}.</p>"
             + (f"<p>{flags}</p>" if flags else "")
             + "<ul>"
@@ -196,6 +197,7 @@ footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@
 <section><h2>What this covers</h2><p>{inventory["playlists"]} public playlists and the uploads feed yielded {fmt(inventory["videos"])} distinct IDs. {inventory["unknown"]} have unknown ownership and are excluded.</p>
 <p>{summary["pending"]} pending · {summary["omitted_or_external"]} omitted or external · {len(rows) - len(views)} missing view counts.</p>
 <p>Video rankings show public comment counters. The research sample tracks separately collected threads and replies. Shorts and long videos appear together.</p></section></div>
+{strategy_panel(summary, rows)}
 {research_panel(summary, rows)}
 {evidence_panel(summary.get("evidence_reviews", {}), rows)}
 <section><h2>Most viewed videos</h2><p>Lifetime public views favour older releases. This ranking does not adjust for age or format.</p>{table(ranked[:10])}</section>

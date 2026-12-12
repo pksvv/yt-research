@@ -90,3 +90,14 @@ These definitions do not grant permission to derive new metrics. Follow the [sou
 | Interpretation | Public interactions are proxies. No actual retention, watch time, impressions, CTR, unique viewers, demographics, per-video subscriber conversion, traffic sources or actual revenue. No causal attribution to packaging. |
 
 Store evidence references as source ID, field or cue range, collection time, permitted-use class and an observation/inference label. A missing or expired dependency suppresses the dependent claim until it is refreshed or independently supported.
+
+## Day 7 runtime and reporting records
+
+| File | Contents |
+|---|---|
+| Mac .runtime/run.json | Run ID, current stage, completed stages, start and update times, last success, run status, shared API call count, retention result, coverage and report path. Failed runs include error and retry state. |
+| Mac .runtime/paused.json and stop.json | Persistent pause and the run ID targeted for a graceful stop. |
+| Mac .runtime/com.vipul.yt-research*.plist | Generated hourly or trial LaunchAgent configuration. Each label uses its own output and error logs. |
+| Channel state/retention-pending.json | Relative paths of due generated files in a cleanup transaction. Replayed before pipeline processing. |
+| Channel editorial.json | Optional checksummed editorial proposal list. Each source ID combines video ID and finding digest. The report checks current support on each build. |
+| Channel reports/index.html#strategy | Source coverage, matched review pairs, distinct-video synthesis and up to 30 proposed calendar days. |

@@ -189,7 +189,7 @@ def research(folder, info, rows, api, guard, args):
                 or published.get("status") != s["status"]
             ):
                 queue.append((s["pages"], vid, run))
-        queue = sorted(queue, key=lambda q: q[0])[:10]
+        queue = sorted(queue, key=lambda q: q[0])[: getattr(args, "max_videos", 10)]
         while queue and remaining and api.calls < api.limit:
             _, vid, run = queue.pop(0)
             used, state = collect(
@@ -204,6 +204,9 @@ def research(folder, info, rows, api, guard, args):
         caption_flags=sum(x["caption_flag"] is True for x in items),
         transcribed=sum(x["transcript"] == "Local speech" for x in results),
         imported=sum(x["transcript"] == "Imported" for x in results),
+        pending_comment_videos=sum(
+            x["comments"]["status"] in ("pending", "partial") for x in results
+        ),
         complete_videos=sum(x["comments"]["status"] == "complete" for x in results),
         **{
             k: sum(x["comments"].get(k, 0) for x in results)
@@ -220,8 +223,7 @@ def research(folder, info, rows, api, guard, args):
         reviews = {vid: current(directory(folder, vid), vid) for vid in sorted(reviewed)}
         totals["videos_with_findings"] = sum(bool(r["findings"]) for r in reviews.values())
         totals["review_scope"] = len(reviews)
-        if args.action == "report":
-            totals["evidence_reviews"] = reviews
+        totals["evidence_reviews"] = reviews
     if args.action == "report":
         totals["sample_rows"] = results
     if args.action == "sample":

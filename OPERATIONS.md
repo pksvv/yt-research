@@ -1,6 +1,8 @@
 # Operations contract
 
-## Day 6 commands available now
+## Current commands
+
+Start with the [manual trigger guide](MANUAL_RUN.md) for the complete Day 7 workflow.
 
 Run from the project root. Python 3.13 is required. For a new checkout create the interpreter with `python3 -m venv .venv`. Inventory and collection use the standard library. Speech uses the pinned optional runtime. Run offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 
@@ -27,23 +29,9 @@ The key comes from YOUTUBE_API_KEY or the original PythonProject dotenv assignme
 
 The enrolled drive holds `yt-research/workspace/channels/<id>/`. The JSONL inventory includes membership edges. The CSV contains one row per ID. The reconciliation.json file lists unmatched IDs and incomplete streams. The initial pilot also includes a separate one-time playlist_check.json summary. Ownership is based on videoOwnerChannelId from playlist entries, pending metadata verification. A scanned status indicates pagination ended. It does not certify that every reference is public or that counts match.
 
-## Future interfaces
+## Pipeline controls
 
-The following commands are design targets only.
-
-| Operator action | Proposed command | Expected outcome |
-|---|---|---|
-| Add subject | `yci add <handle-or-name-or-url-or-id>` | Show identity and require confirmation when ambiguous. Save one active ID. |
-| Start or run a batch | `yci run --max-videos 10` | Preflight, reconcile, process a bounded batch and publish eligible progress. |
-| One video | `yci run --video <id> --stage metadata` | Validate ownership and run only selected work and required prerequisites. |
-| Monitor | `yci status` | Show lock, next work, backlog by stage, blocked causes, quota, disk, last success and latest valid report path. |
-| Pause | `yci pause` | Persist pause across launches. Finish current safe unit. Continue mandatory expiry housekeeping. |
-| Stop gracefully | `yci stop` | Drain current unit and exit. Next scheduled run may start. Use pause for a lasting stop. |
-| Resume | `yci resume` | Clear pause, reconcile receipts and continue under the same lock. |
-| Retry | `yci retry --failed --stage comments` | Requeue only eligible failures. Never bypass access denials or quota windows. |
-| Refresh | `yci refresh channel`, `yci refresh metadata`, `yci refresh comments` | Recheck identity and new inventory, append eligible observations, or reconcile comments. |
-| Validate | `yci validate` | Check schemas, receipt chains, hashes, timing, expiry, duplicates, free space and audio cleanup. |
-| Regenerate | `yci report` | Rebuild HTML from eligible local data only. Open the path shown by status in a browser. |
+Run, retry, health, stop, pause, resume, retention, agent-plist and scheduler-trial are implemented. The controller holds the writer lock across stages. Control commands use separate atomic marker files. The [operator guide](MANUAL_RUN.md) covers bounds, exit states, API credentials, source inputs and schedules.
 
 ## Storage profiles
 
@@ -98,15 +86,15 @@ Labels are optional. The [rubric](prompts/video-review-v1.json) lists categories
 ./yci report
 ```
 
-Omit --thumbnail for a text-only packet. Running analyze without flags checks the frozen sample. Each completed video result is published with one atomic pointer update. Rerunning the same packet reuses its chunks. A changed selected transcript needs a packet bound to the new candidate ID. Use `./yci withdraw-review --video=VIDEO_ID` to disable the active review and rebuild the dashboard. If the rebuild is interrupted, repeat the command. Rebuild or remove static reports by the earliest displayed expiry. Historical cache deletion remains part of the retention backlog.
+Omit --thumbnail for a text-only packet. Running analyze without flags checks the frozen sample. Each completed video result is published with one atomic pointer update. Rerunning the same packet reuses its chunks. A changed selected transcript needs a packet bound to the new candidate ID. Use `./yci withdraw-review --video=VIDEO_ID` to disable the active review and rebuild the dashboard. If the rebuild is interrupted, repeat the command. Rebuild or remove static reports by the earliest displayed expiry. The retention command sweeps withdrawn or expired committed review objects. Interrupted pre-publication leftovers remain a recovery audit item.
 
 The default extraction identifies numeric title text, question marks, and the first and last supplied transcript passages. Reviewers assign semantic tags. The validator checks exact textual anchors and image identity and geometry. Assessing whether a cited passage or image region supports a human interpretation remains a reviewer task.
 
-## Future scheduled deployment
+## Scheduled deployment
 
 Keep the API credential outside version control in a dedicated restricted secret store. Never reuse another application's dotenv file wholesale or paste secrets in chat. Configure storage path, volume identity, free reserve, enabled sources, permissions, per-run budgets, retries, model paths and schedules in local overrides. See [proposed limits](IMPLEMENTATION_PLAN.md). Validate with network and paid providers disabled first. No secrets in process arguments, plists, logs, errors or reports.
 
-Use a separate user LaunchAgent with absolute interpreter, working directory and config paths. Proposed calendar is hourly at minute 40 with RunAtLoad. Change the schedule through the project's reviewed plist template and validate it before reloading only the new label. Check the agent after login and a controlled restart. A user agent cannot run before login. A sleeping or powered-off machine does no work. Reconcile overdue work on the next available launch without replaying every missed tick. See Apple's [scheduling guidance](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/ScheduledJobs.html) and [agent lifecycle](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
+Use a separate user LaunchAgent with absolute interpreter, working directory and config paths. The generated hourly job uses minute 40 and RunAtLoad. The on-demand trial uses an offline worker. Change the schedule through the project's reviewed plist template and validate it before reloading only the new label. Check the agent after login and a controlled restart. A user agent cannot run before login. A sleeping or powered-off machine does no work. Reconcile overdue work on the next available launch without replaying every missed tick. See Apple's [scheduling guidance](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/ScheduledJobs.html) and [agent lifecycle](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
 
 Automatic restart after power failure currently reads off. If unattended boot is desired, the owner can review **System Settings → Energy Saver / Energy → Start up automatically after a power failure** if offered on this Mac. See [Apple's desktop energy settings](https://support.apple.com/en-za/guide/mac-help/-mchlp1168/mac). Boot, disk unlock, login and external-drive availability are separate prerequisites. No changes made. See the [recovery procedure](RECOVERY_GUIDE.md).
 

@@ -77,3 +77,13 @@ The synthetic rainfall lesson yielded eight findings across three chunks. Replay
 41 tests passed. Day 6 tests exercise cross-chunk Hindi text, scoped cache reuse, evidence mismatches, hostile source text, corrupt receipts and images, interrupted publication, expiry, changed source selection and the full CLI withdrawal flow. The next scheduled milestone is channel synthesis and a supervised scheduler trial. Real transcript coverage, source retention cleanup and physical restart testing remain open.
 
 Offline Chrome checks at 390 and 1280 pixels verified the eight demo findings, the thumbnail preview, the empty pilot findings section and page widths.
+
+## 12 December 2026 · Day 7 channel strategy and manual orchestration
+
+The Toshiba report now includes matched research pairs, distinct-video evidence counts and a proposed 30-day calendar. The live pilot has 1,817 owned videos, 12 sampled videos, 442 top-level comments and 80 replies. Zero sampled videos have supported findings, so the calendar has zero filled slots. A synthetic case demonstrates a cited opportunity and a test with 31 eligible topics fills 30 distinct days.
+
+The manual controller shares one lock and one request budget across stages. Run state records stage, timestamps, completion, coverage and bounded retry status. Known expired pilot files and expired or withdrawn review outputs have previewable, journalled cleanup. The first live preview found zero files due. The cutoff is 29 December 2026 at 10:42 IST. Unit tests exercise cleanup after an interrupted delete and preserve unrelated files.
+
+Two separate macOS launchd worker starts produced completed offline runs and the temporary trial label was unloaded. Both plist variants passed plutil validation. The persistent hourly service was not installed. Controlled hardware reboot/login, physical HDD reconnect and longer monitored operation remain open. See MANUAL_RUN.md for operator steps, troubleshooting, service lifecycle and the stage diagram.
+
+Both the normal manual trigger and the offline trigger completed the live pilot with zero additional API calls. Browser checks at 390 and 1280 pixels verified all three matched pairs, working internal evidence links, an empty live calendar and the one-idea synthetic calendar. The suite passed 48 tests, including scheduled retry, resume after drive availability, retention replay, withdrawn editorial excerpts and distinct 30-day calendar slots.

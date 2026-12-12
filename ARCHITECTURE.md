@@ -4,7 +4,25 @@
 
 Start with one Python process, one channel, one writer and ordinary files. The first useful result is a verified inventory with a partial HTML report. A video without usable text still contributes eligible metadata. An interrupted run loses at most its uncommitted unit under normal filesystem behavior. Storage failure still requires backups.
 
-**Day 5 implementation.** The manual CLI now covers discovery, metadata, a frozen sample, comment and reply pagination, authorised local transcript imports and HTML publication. The [pilot dictionary](DATA_DICTIONARY.md) identifies implemented files. The diagrams include planned stages. The speech worker runs manually on an authorised local file. It checks the watcher before inference, decodes bounded PCM windows in RAM and writes checksummed text receipts to the enrolled drive. Live caption providers and scheduling remain inactive.
+**Day 5 implementation.** The manual CLI now covers discovery, metadata, a frozen sample, comment and reply pagination, authorised local transcript imports and HTML publication. The [pilot dictionary](DATA_DICTIONARY.md) identifies implemented files. The diagrams include planned stages. The speech worker runs manually on an authorised local file. It checks the watcher before inference, decodes bounded PCM windows in RAM and writes checksummed text receipts to the enrolled drive. Live caption providers remain inactive. The controller and on-demand launchd trial are implemented.
+
+## Day 7 orchestration
+
+Manual runs and the launchd worker use the same project launcher. Control state and service logs live under .runtime on the Mac. The engine validates channel receipts on the Toshiba before publishing one atomic report containing channel strategy and the opportunity calendar.
+
+```mermaid
+flowchart LR
+    T["Terminal or launchd"] --> W["Single writer and enrolled drive"]
+    W --> X["Retention and pause check"]
+    X --> C["Shared API and time budget"]
+    C --> S["Discovery, metadata and sample comments"]
+    S --> A["Per-video evidence"]
+    A --> R["Channel strategy, calendar and HTML"]
+    W --> H["Run status on Mac"]
+    R --> H
+```
+
+The [manual guide](MANUAL_RUN.md) describes the exact stage order, controls, retry policy and physical restart acceptance procedure.
 
 ## Per-video research
 

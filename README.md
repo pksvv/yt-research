@@ -1,20 +1,14 @@
 # YouTube Channel Intelligence Engine
 
-**Decision brief · 8 December 2026 · discovery complete, implementation in progress**
-
-The Day 6 CLI resolves a channel, pages through uploads and public playlists, and writes a deduplicated inventory to the enrolled Toshiba drive. Use these commands from the project root.
+**Day 7 · 12 December 2026.** Run the pipeline manually on the enrolled Toshiba and open its channel strategy report. The [manual trigger and orchestration guide](MANUAL_RUN.md) includes copyable commands, a stage diagram, expected output, recovery and the supervised launchd trial.
 
 ```sh
-./yci status
-./yci validate
-./yci discover --requests 8
-./yci metadata
-./yci sample
-./yci comments
-./yci report
+cd /Users/admin/code/vipul/yt-research
+./yci run --offline
+./yci health
 ```
 
-Discovery resumes the active scan. Validation reconstructs the index from receipts without contacting Google. See [current operations](OPERATIONS.md) and [progress](PROGRESS.md).
+Use `./yci run` for a bounded online batch. The strategy section includes matched video pairs, cited findings and an evidence-dependent 30-day calendar.
 
 ## Per-video research
 
@@ -54,4 +48,4 @@ The [storage diagram](docs/diagrams/placement.png) shows the two profiles. The [
 | [Operations](OPERATIONS.md) and [recovery](RECOVERY_GUIDE.md) | Proposed commands, schedules, fault handling and restart verification |
 | [Decision log](DECISION_LOG.md), [known limitations](KNOWN_LIMITATIONS.md) and [progress](PROGRESS.md) | Approval gates, open risks and current status |
 
-Run `./yci report` to regenerate the static HTML. The [pilot report](/Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/reports/index.html) includes comment coverage and transcript gaps. Authorised transcript imports work offline. No channel transcripts have been collected. The project-local speech worker is ready for independently supplied audio. See [speech commands and recovery](OPERATIONS.md#local-speech-worker). Scheduled refresh remains pending.
+Run `./yci report` to regenerate the static HTML. The [pilot report](/Volumes/TOSHIBA/yt-research/workspace/channels/UCzHDKR4zchL8NbFWMKgR0BQ/reports/index.html) includes comment coverage and transcript gaps. Authorised transcript imports work offline. No channel transcripts have been collected. The project-local speech worker is ready for independently supplied audio. See [speech commands and recovery](OPERATIONS.md#local-speech-worker). The manual controller and supervised launchd trial are available. Progressive refresh remains a Day 8 task.

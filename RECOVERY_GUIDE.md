@@ -44,3 +44,7 @@ Once the engine is installed, ensure the Mac has booted, the correct user is log
 ## Required fault tests
 
 Use synthetic data in a temporary root and terminate a child process at controlled boundaries before and after sync, rename, receipt, state, materialisation and audio cleanup. Compare final IDs, histories, hashes and calls with an uninterrupted run. Repeat with invalid tokens, corrupted tails, an already running worker, missing and replaced volumes, a simulated full disk, expired data, midnight Pacific quota reset and delayed replies. Exercise SIGTERM and abrupt exit separately. Validate scheduled relaunch after a controlled restart with the user's agreement. Never cut power. The existing Model Vault tests establish a useful starting point only.
+
+## Day 7 controller
+
+Use the [manual guide](MANUAL_RUN.md) for pipeline controls. A new run holding the exclusive lock reconciles work against storage receipts. Health records the previous interrupted run when the writer lock is free. A run that sees an unfinished retention journal resumes file removal before opening channel inputs. Use retention for a preview and retention --apply for manual recovery. The project-specific trial registers and unloads its own on-demand launchd label. A full system reboot/login and physical Toshiba reconnect remain field checks.

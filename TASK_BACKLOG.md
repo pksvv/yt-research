@@ -1,6 +1,6 @@
 # Persistent implementation backlog
 
-**11 December 2026** · Day 6 source-linked review and per-video synthesis passed the fixture and pilot coverage checks. See PROGRESS.md for evidence.
+**12 December 2026** · Day 7 partial channel strategy and the supervised offline launchd trial are verified. See PROGRESS.md for evidence.
 Update status, date, commit and evidence at each milestone. Dependencies refer to the IDs below. Use planned, active, blocked, verified or deferred. A test in another repository cannot close an engine task.
 
 | ID | Status and dependency | Deliverable | Acceptance test |
@@ -30,10 +30,10 @@ Update status, date, commit and evidence at each milestone. Dependencies refer t
 | I01 | Verified · X05, R05 | Evidence schemas, prompt versions, cache and manual labels | Validate references and reject unsupported claims. Reuse identical chunks. Prompt, model, input or rights changes invalidate affected cache only. |
 | I02 | Blocked · I01, model and rights checks | Optional local text/vision inference | No egress, prompt execution or hidden paid fallback. Quality and memory pilot passes before unattended use. |
 | I03 | Planned · C02, I01, M02 | Eligible analytics, audience, packaging and per-video insights | Test formulas, cohorts, uncertainty and suppression on synthetic data. Real sources require appropriate permissions. No private Studio claims. |
-| H01 | Planned · I03 | Channel synthesis and opportunity report | Support claims with evidence, distinguish observed and inferred. When sufficient, validate 30 distinct ideas with all required fields and 30 calendar days. Otherwise publish a candid partial report. |
-| O01 | Planned · R04, M02 | Operator CLI, runbooks and dry-run LaunchAgent template | All documented operations tested on fixtures. Stop, pause, resume, refresh, validation and retry are independent. No existing job affected. |
-| O02 | Blocked · O01, R07, installation consent | Controlled launchd trial | Test automatic reconciliation after a controlled restart and login, overlap, sleep gap, unmounted drive and disabled network. Never cut power or change power settings. |
+| H01 | Verified (partial pilot report) · I03 | Channel synthesis and opportunity report | Support claims with evidence, distinguish observed and inferred. When sufficient, validate 30 distinct ideas with all required fields and 30 calendar days. Otherwise publish a candid partial report. |
+| O01 | Verified (manual controller and templates) · R04, M02 | Operator CLI, runbooks and dry-run LaunchAgent template | All documented operations tested on fixtures. Stop, pause, resume, refresh, validation and retry are independent. No existing job affected. |
+| O02 | Active · two on-demand launches verified, physical restart and reconnect outstanding | Controlled launchd trial | Test automatic reconciliation after a controlled restart and login, overlap, sleep gap, unmounted drive and disabled network. Never cut power or change power settings. |
 | Q01 | Planned · C02, X04, H01, O01, R06 | End-to-end acceptance record | Fault matrix, credential scan, retention audit, no complete videos, no surviving owned temp audio and usable partial reports pass. Explicit exceptions for unavailable optional features. |
 | O03 | Blocked · L01, Q01, O02 | Monitored progressive runs and refresh | Recalculate ETA, pressure, disk and quota from pilot. Enable only approved stages. Report stage gaps and maintain an audit log. |
 
-**Next work** Day 7 channel synthesis, opportunity coverage and supervised scheduling depend on eligible evidence and operational readiness. Day 6 review commands and cache validation passed on fixtures. Hindi and mixed-language correctness still require review on representative authorised audio. The sample and pagination passed pilot checks. Larger memory tests, rotation, overlapping refresh, automatic retention, drive recovery and live source permissions remain open.
+**Next work** Day 8 progressive inventory and comment refresh, larger-scale tests and a monitored run. Schedule a physical reboot/login and drive reconnect acceptance test before persistent unattended rollout. Pilot strategy contains zero supported proposals until eligible editorial sources arrive. The controller handles known generated-file expiry. Crash-orphan and historical-source retention audits remain open.

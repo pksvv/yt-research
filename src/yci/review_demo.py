@@ -32,8 +32,8 @@ def chart_png():
     )
 
 
-def demo(base=None):
-    base = Path(base or ROOT / "workspace/dev/day6")
+def demo(base=None, strategy=False):
+    base = Path(base or ROOT / ("workspace/dev/day7" if strategy else "workspace/dev/day6"))
     video = "fixture0001"
     source = b"WEBVTT\n\n00:00.000 --> 00:04.000\nWhat does a taller bar mean?\n\n00:05.000 --> 00:10.000\nRead the rainfall scale before comparing the bars.\n\n00:11.000 --> 00:15.000\nTry the same comparison for your town."
 
@@ -65,6 +65,9 @@ def demo(base=None):
             dict(code="thumbnail_subject", tag="chart", region=[0.1, 0.1, 0.9, 0.9]),
         ],
     )
+    if strategy:
+        packet["labels"].extend([dict(code="main_topic",cue=1,offset=9,quote="rainfall scale"),
+                                 dict(code="problem",cue=0,offset=0,quote="What does a taller bar mean?")])
     path = base / "review.json"
     atomic(path, packet, guard)
     first = analyze(base, video, path, image, guard)
@@ -73,6 +76,13 @@ def demo(base=None):
     panel = evidence_panel(
         {video: result}, [dict(video_id=video, title=packet["title"])], demo=True
     )
+    if strategy:
+        from .strategy import drafts, references, panel as strategy_panel
+        reviews={video:result}
+        ideas=drafts(references(reviews),{packet["title"].casefold()})
+        atomic(base/"ideas.json",ideas,guard)
+        panel=strategy_panel(dict(evidence_reviews=reviews,ideas=ideas,sample_size=1),
+                             [dict(video_id=video,title=packet["title"],published="2026-01-01")])+panel
     page = base / "index.html"
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Synthetic video review</title><style>body{{max-width:50rem;margin:3rem auto;padding:0 1rem;font:1rem/1.6 system-ui;color:#193433}}li{{margin:.7rem 0}}summary{{cursor:pointer}}img{{width:180px}}</style>
