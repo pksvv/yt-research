@@ -16,6 +16,7 @@ def main(argv):
     submit = sub.add_parser("submit")
     submit.add_argument("source", nargs="?")
     submit.add_argument("--file", dest="path")
+    submit.add_argument("--media", help="Registered audio alias")
     submit.add_argument("--language", default="und")
     submit.add_argument("--providers", help="Comma-separated ordered names")
     for name in ("status", "retry", "export", "analyze"):
@@ -36,7 +37,7 @@ def main(argv):
     analysis = sub.add_parser("analyze-channel")
     analysis.add_argument("--limit", type=int, default=1)
     sub.add_parser("stats")
-    sub.add_parser("migration-check")
+    sub.add_parser("migration-check").add_argument("--export", action="store_true")
     sub.add_parser("serve")
     args = parser.parse_args(argv)
     client = Transcription()
@@ -46,6 +47,7 @@ def main(argv):
                 "id": client.submit(
                     args.source,
                     path=args.path,
+                    media=args.media,
                     language=args.language,
                     providers=args.providers.split(",") if args.providers else None,
                 )
@@ -76,7 +78,7 @@ def main(argv):
                 elif args.action == "migration-check":
                     from .migration import dry_run
 
-                    out = dry_run(repo)
+                    out = dry_run(repo, args.export)
                 else:
                     out = dict(
                         jobs=dict(

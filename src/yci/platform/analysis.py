@@ -10,7 +10,7 @@ from ..inventory import digest
 from .providers import Failure
 from .service import result
 
-VERSION = "evidence-v1"
+VERSION = "evidence-v2"
 CATEGORIES = set(
     """primary_topic secondary_topic summary argument claim example case_study
 problem recommendation question terminology entity hook first_30_seconds storytelling structure
@@ -24,7 +24,7 @@ Each finding has category, statement, attribution (creator, audience or inferenc
 and quote. Quote an exact nonempty substring from that evidence record. Give specific findings
 only where supported. Distinguish a creator claim from a verified fact. Analyze the opening
 only when timed. Avoid inferring visuals, editing, representativeness or causation.
-Include an evidence-backed summary and topic where supported. Allowed categories: """ + ", ".join(
+For packets with transcript segments include both a summary and a primary_topic. Audience categories require an actual audience comment. Use inference for analyst interpretations. Allowed categories: """ + ", ".join(
     sorted(CATEGORIES)
 )
 
@@ -55,12 +55,19 @@ def validate(answer, packet):
         ):
             raise ValueError("Unsupported finding")
         source = record["kind"]
+        if f["category"].startswith("audience_") and source != "audience":
+            raise ValueError("Audience finding requires an audience comment")
         if f["attribution"] not in {"inference", source}:
             raise ValueError("Finding attribution does not match source")
         if f["category"] == "first_30_seconds" and (
             record.get("end_ms") is None or record["end_ms"] > 30000
         ):
             raise ValueError("Opening claim exceeds timed evidence")
+    if any(r["id"].startswith("s") for r in packet) and not {
+        "summary",
+        "primary_topic",
+    }.issubset({f["category"] for f in findings}):
+        raise ValueError("Missing summary or primary topic")
     return findings
 
 
@@ -159,25 +166,13 @@ def analyze(repo, key, *, send=completion, context=()):
         [VERSION, SYSTEM, doc["source_id"], doc["id"], context, providers, models]
     )
 
-    def cached(k):
-        row = repo.db.execute("select data from analysis where id=?", (k,)).fetchone()
-        return json.loads(row[0]) if row else None
-
-    def save(k, data):
-        with repo.db:
-            repo.guard()
-            repo.db.execute(
-                "insert or replace into analysis values(?,?,?)",
-                (k, doc["source_id"], json.dumps(data, ensure_ascii=False)),
-            )
-
-    prior = cached(identity)
+    prior = repo.analysis(identity)
     if prior:
         return prior
     chunks = []
     for index, packet in enumerate(packets(evidence)):
         chunk_id = digest([identity, index, packet])
-        done = cached(chunk_id)
+        done = repo.analysis(chunk_id)
         if done:
             chunks.append(done)
             continue
@@ -195,28 +190,12 @@ def analyze(repo, key, *, send=completion, context=()):
                 * rate_in
                 + 2000 * rate_out
             ) / 1e6
-            with repo.db:
-                repo.guard()
-                repo.db.execute("begin immediate")
-                spent = repo.db.execute(
-                    "select coalesce(sum(coalesce(cost,reserved)),0) from usage"
-                ).fetchone()[0]
-                if spent + bound > cap:
-                    raise Failure("budget_exhausted")
-                receipt = repo.db.execute(
-                    "insert into usage(provider,model,reserved,created) values(?,?,?,?)",
-                    (provider, model, bound, time.time()),
-                ).lastrowid
+            receipt = repo.reserve(provider, model, bound, cap)
             started = time.monotonic()
             try:
                 output, (inputs, outputs), actual = send(provider, model, packet)
                 cost = (inputs * rate_in + outputs * rate_out) / 1e6
-                with repo.db:
-                    repo.guard()
-                    repo.db.execute(
-                        "update usage set cost=?,inputs=?,outputs=? where id=?",
-                        (cost, inputs, outputs, receipt),
-                    )
+                repo.settle(receipt, cost, inputs, outputs)
                 answer = json.loads(output)
                 findings = validate(answer, packet)
                 done = dict(
@@ -232,7 +211,7 @@ def analyze(repo, key, *, send=completion, context=()):
                     estimated_usd=cost,
                     seconds=round(time.monotonic() - started, 3),
                 )
-                save(chunk_id, done)
+                repo.save_analysis(chunk_id, doc["source_id"], done)
                 chunks.append(done)
                 break
             except (Failure, OSError, ValueError, KeyError, TypeError) as exc:
@@ -253,5 +232,5 @@ def analyze(repo, key, *, send=completion, context=()):
         findings=[f for c in chunks for f in c["findings"]],
         estimated_usd=sum(c["estimated_usd"] for c in chunks),
     )
-    save(identity, analysis)
+    repo.save_analysis(identity, doc["source_id"], analysis)
     return analysis

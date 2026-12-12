@@ -12,6 +12,7 @@ from ..storage import lock, safe
 from ..transcripts import rank
 from .providers import (
     CAPTIONS,
+    DEFAULT_CAPTIONS,
     MAX_TEXT,
     PROVIDERS,
     Artifact,
@@ -76,10 +77,20 @@ def normalize(doc, duration=None):
     )
 
 
-def request(source=None, *, path=None, language="und", providers=None, duration=None):
+def request(
+    source=None, *, path=None, media=None, language="und", providers=None, duration=None
+):
     languages_for(language)
     video = video_id(source) if source else None
-    if path:
+    if media:
+        from .media import registered
+
+        if path:
+            raise ValueError("Select one audio input")
+        fingerprint = registered(media)["sha256"]
+        file = None
+        method = "faster-whisper"
+    elif path:
         file = safe(Path(path).absolute())
         if not file.is_file():
             raise ValueError("Expected a regular local file")
@@ -93,7 +104,9 @@ def request(source=None, *, path=None, language="und", providers=None, duration=
     else:
         raise ValueError("Supply a video or an authorized local file")
     if providers is None:
-        providers = (list(CAPTIONS) if video else []) + ([method] if method else [])
+        providers = (list(DEFAULT_CAPTIONS) if video else []) + (
+            [method] if method else []
+        )
         if video and os.getenv("YCI_CAPTION_ORDER"):
             providers = os.environ["YCI_CAPTION_ORDER"].split(",") + (
                 [method] if method else []
@@ -101,11 +114,18 @@ def request(source=None, *, path=None, language="und", providers=None, duration=
     if (
         not providers
         or len(providers) != len(set(providers))
-        or any(p not in (*CAPTIONS, "file", "faster-whisper") for p in providers)
+        or any(
+            p not in (*CAPTIONS, "file", "faster-whisper", "openai-audio")
+            for p in providers
+        )
     ):
         raise ValueError("Invalid provider selection")
     if any(
-        p in CAPTIONS and not video or p not in CAPTIONS and p != method
+        p in CAPTIONS
+        and not video
+        or p not in CAPTIONS
+        and p != method
+        and not (p == "openai-audio" and method == "faster-whisper")
         for p in providers
     ):
         raise ValueError("Provider requires a matching source")
@@ -122,6 +142,7 @@ def request(source=None, *, path=None, language="und", providers=None, duration=
         providers=providers,
         duration=duration,
         version=VERSION,
+        **({"media": media} if media else {}),
     )
 
 
@@ -172,7 +193,7 @@ def process(repo, key, adapters=None):
 
     candidates = [c for c in repo.candidates(source) if suitable(c)]
     # A changed local input attached to the same video must not hit the old file cache.
-    if spec["path"]:
+    if spec["sha256"]:
         candidates = [
             c
             for c in candidates
@@ -194,12 +215,18 @@ def process(repo, key, adapters=None):
             if provider in CAPTIONS:
                 if network_blocked:
                     continue
-                if os.getenv("YCI_CAPTIONS_PERMITTED") != "1":
+                if (
+                    provider != "official-captions"
+                    and os.getenv("YCI_CAPTIONS_PERMITTED") != "1"
+                ):
                     raise Failure("caption_permission_required")
                 delay = repo.throttle(provider)
+                if 0 < delay <= 2:
+                    time.sleep(delay)
+                    delay = 0
                 if delay:
                     wait = max(wait, delay)
-                    raise Failure("provider_cooldown", True)
+                    raise Failure("provider_cooldown", True, True)
                 repo.throttle(provider, 2)
                 timeout = float(os.getenv("YCI_CAPTION_TIMEOUT", "15"))
                 try:
@@ -209,18 +236,22 @@ def process(repo, key, adapters=None):
                 except Exception as exc:
                     raise classify(exc) from None
             else:
-                path = safe(Path(spec["path"]))
-                if not path.is_file() or sha(path) != spec["sha256"]:
-                    raise Failure("source_missing_or_changed")
-                if provider == "file":
-                    raw = path.read_bytes()
-                    if hashlib.sha256(raw).hexdigest() != spec["sha256"]:
-                        raise Failure("source_changed")
-                    artifact = Artifact(
-                        raw, path.suffix.lower()[1:], language, "unknown"
-                    )
-                else:
-                    doc = repo.speech(source, path, language)
+                with repo.input_file(spec) as path:
+                    if not path.is_file() or sha(path) != spec["sha256"]:
+                        raise Failure("source_missing_or_changed")
+                    if provider == "file":
+                        raw = path.read_bytes()
+                        if hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+                            raise Failure("source_changed")
+                        artifact = Artifact(
+                            raw, path.suffix.lower()[1:], language, "unknown"
+                        )
+                    elif provider == "openai-audio":
+                        from .media import cloud_audio
+
+                        artifact = cloud_audio(repo, path, spec)
+                    else:
+                        doc = repo.speech(source, path, language)
             if provider != "faster-whisper":
                 if len(artifact.raw) > MAX_TEXT:
                     raise Failure("transcript_too_large")

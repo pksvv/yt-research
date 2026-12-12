@@ -75,7 +75,14 @@ class PlatformTests(unittest.TestCase):
         )
         send = Mock(
             return_value=(
-                json.dumps({"findings": [finding]}),
+                json.dumps(
+                    {
+                        "findings": [
+                            dict(finding, category="summary"),
+                            dict(finding, category="primary_topic"),
+                        ]
+                    }
+                ),
                 (120, 45),
                 "fixture-model",
             )
@@ -155,3 +162,102 @@ class PlatformTests(unittest.TestCase):
             self.assertEqual(subtitles("abcdefghijk", ["en"], 10).raw, b"subtitle")
             self.assertTrue(factory.call_args.args[0]["skip_download"])
             self.assertFalse(client.extract_info.call_args.kwargs["download"])
+
+    def test_registered_input_cloud_policy_and_migration(self):
+        import hashlib
+        from yci.platform.migration import dry_run
+        from yci.platform.media import cloud_audio
+        from yci.platform.providers import official
+        from pglast import parse_sql
+        from yci.storage import ROOT
+
+        self.assertTrue(
+            parse_sql((ROOT / "database/migrations/001_research.sql").read_text())
+        )
+        path = self.root / "sample.wav"
+        path.write_bytes(b"fixture")
+        manifest = self.root / "inputs.json"
+        manifest.write_text(
+            json.dumps(
+                {
+                    "sample": {
+                        "path": str(path),
+                        "sha256": hashlib.sha256(b"fixture").hexdigest(),
+                    }
+                }
+            )
+        )
+        with (
+            self.sdk.repository() as r,
+            patch.dict(
+                os.environ,
+                {
+                    "YCI_MEDIA_MANIFEST": str(manifest),
+                    "TRANSCRIPTION_CLOUD_ENABLED": "0",
+                    "YCI_CAPTIONS_OAUTH_TOKEN": "",
+                },
+            ),
+        ):
+            spec = request(media="sample")
+            with r.input_file(spec) as input_path:
+                self.assertEqual(input_path, path)
+            with self.assertRaisesRegex(Failure, "release_required"):
+                cloud_audio(r, path, spec)
+            with self.assertRaisesRegex(Failure, "editor_oauth_required"):
+                official("abcdefghijk", ["en"], 10)
+            imported = self.root / "file.txt"
+            imported.write_text("Synthetic")
+            key = r.save_job(request(path=imported))["id"]
+            process(r, key)
+            a = dry_run(r, True)
+            self.assertEqual(a, dry_run(r, True))
+            self.assertEqual(a["counts"]["segments"], 1)
+            self.assertEqual(
+                len(list(self.root.glob("platform/exports/*/manifest.json"))), 1
+            )
+
+    def test_audience_attribution(self):
+        with self.assertRaisesRegex(ValueError, "audience comment"):
+            validate(
+                {
+                    "findings": [
+                        dict(
+                            category="audience_question",
+                            statement="Audience asks",
+                            quote="why",
+                            attribution="inference",
+                            evidence_id="s1",
+                        )
+                    ]
+                },
+                [dict(id="s1", text="why", kind="creator")],
+            )
+
+    def test_new_upload_page_preserves_original_receipts(self):
+        from test_discovery import CHANNEL, api
+        from yci.inventory import scan, new_uploads
+
+        first = scan(self.root, CHANNEL, api, lambda: None)
+        folder = self.root / "channels" / CHANNEL["id"]
+
+        def head(*args, **kwargs):
+            data = api(*args, **kwargs)
+            data["items"].insert(
+                0,
+                {
+                    "id": "newItem",
+                    "snippet": {
+                        "resourceId": {"videoId": "z" * 11},
+                        "videoOwnerChannelId": CHANNEL["id"],
+                    },
+                },
+            )
+            return data
+
+        new_uploads(folder, CHANNEL, head, lambda: None)
+        new_uploads(folder, CHANNEL, Mock(side_effect=AssertionError), lambda: None)
+        second = scan(self.root, CHANNEL, None, lambda: None)
+        self.assertEqual(second["owned"], first["owned"] + 1)
+        self.assertEqual(
+            second, scan(self.root, CHANNEL, None, lambda: None, verify=True)
+        )

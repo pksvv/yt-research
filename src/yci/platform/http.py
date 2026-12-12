@@ -14,11 +14,20 @@ from .service import Transcription
 
 class Submission(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    source: str = Field(max_length=300)
+    source: str | None = Field(default=None, max_length=300)
+    media: str | None = Field(default=None, max_length=64)
     language: str = Field(default="und", max_length=24)
-    providers: list[Literal["youtube-transcript-api", "yt-dlp"]] | None = Field(
-        default=None, max_length=2
-    )
+    providers: (
+        list[
+            Literal[
+                "youtube-transcript-api",
+                "yt-dlp",
+                "official-captions",
+                "faster-whisper",
+            ]
+        ]
+        | None
+    ) = Field(default=None, max_length=4)
 
 
 def create_app(client=None, token=None):

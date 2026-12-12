@@ -23,6 +23,7 @@ class Artifact:
     kind: str
     language: str
     origin: str
+    lineage: dict | None = None
 
 
 class CaptionProvider(Protocol):
@@ -174,4 +175,63 @@ def languages_for(language):
     return codes
 
 
-PROVIDERS = dict(zip(CAPTIONS, (transcript_api, subtitles)))
+def official(video, languages, timeout):
+    """List and download timed tracks with a separately supplied editor OAuth token."""
+    import http.client
+    from urllib.parse import urlencode, quote
+
+    token = os.getenv("YCI_CAPTIONS_OAUTH_TOKEN")
+    if not token:
+        raise Failure("editor_oauth_required")
+
+    def get(path):
+        conn = http.client.HTTPSConnection("www.googleapis.com", timeout=timeout)
+        try:
+            conn.request("GET", path, headers={"Authorization": "Bearer " + token})
+            response = conn.getresponse()
+            if response.status in {401, 403}:
+                raise Failure("editor_access_denied", stop=True)
+            if response.status != 200:
+                raise Failure(
+                    "official_http_" + str(response.status),
+                    response.status == 429 or response.status >= 500,
+                    response.status == 429,
+                )
+            body = response.read(MAX_TEXT + 1)
+            if len(body) > MAX_TEXT:
+                raise Failure("transcript_too_large")
+            return body
+        finally:
+            conn.close()
+
+    base = "/youtube/v3/captions"
+    tracks = json.loads(
+        get(base + "?" + urlencode({"part": "snippet", "videoId": video}))
+    ).get("items", [])
+    for lang in languages:
+        suitable = [
+            t
+            for t in tracks
+            if t["snippet"]["language"] == lang and not t["snippet"].get("isDraft")
+        ]
+        for track in sorted(
+            suitable, key=lambda t: t["snippet"].get("trackKind") == "ASR"
+        ):
+            body = get(base + "/" + quote(track["id"], safe="") + "?tfmt=vtt")
+            return Artifact(
+                body,
+                "vtt",
+                lang,
+                "automatic" if track["snippet"].get("trackKind") == "ASR" else "manual",
+                {"track_id": track["id"]},
+            )
+    raise Failure("language_unavailable")
+
+
+DEFAULT_CAPTIONS = CAPTIONS
+CAPTIONS = (*DEFAULT_CAPTIONS, "official-captions")
+PROVIDERS = {
+    "youtube-transcript-api": transcript_api,
+    "yt-dlp": subtitles,
+    "official-captions": official,
+}

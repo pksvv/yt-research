@@ -1,0 +1,24 @@
+-- Offline migration target. Execute only during a separately approved cutover.
+BEGIN;
+CREATE SCHEMA IF NOT EXISTS yt_research;
+SET LOCAL search_path = yt_research;
+CREATE TABLE channels(id TEXT PRIMARY KEY, data JSONB NOT NULL);
+CREATE TABLE sources(id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('youtube','file')));
+CREATE TABLE videos(id TEXT PRIMARY KEY, channel_id TEXT REFERENCES channels, source_id TEXT NOT NULL UNIQUE REFERENCES sources, ownership TEXT NOT NULL);
+CREATE TABLE playlists(id TEXT PRIMARY KEY, channel_id TEXT NOT NULL REFERENCES channels, title TEXT);
+CREATE TABLE memberships(id TEXT PRIMARY KEY, playlist_id TEXT NOT NULL REFERENCES playlists, video_id TEXT NOT NULL REFERENCES videos, position INTEGER);
+CREATE TABLE snapshots(id TEXT PRIMARY KEY, video_id TEXT NOT NULL REFERENCES videos, observed_at TIMESTAMPTZ NOT NULL, data JSONB NOT NULL);
+CREATE TABLE comments(id TEXT PRIMARY KEY, video_id TEXT NOT NULL REFERENCES videos, parent_id TEXT REFERENCES comments DEFERRABLE INITIALLY DEFERRED, data JSONB NOT NULL);
+CREATE TABLE transcripts(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources, candidate_id TEXT NOT NULL, content_hash TEXT NOT NULL, data JSONB NOT NULL, UNIQUE(source_id,candidate_id));
+CREATE TABLE segments(id TEXT PRIMARY KEY, transcript_id TEXT NOT NULL REFERENCES transcripts, ordinal INTEGER NOT NULL, start_ms BIGINT, end_ms BIGINT, body TEXT NOT NULL, UNIQUE(transcript_id,ordinal), CHECK ((start_ms IS NULL AND end_ms IS NULL) OR (start_ms IS NOT NULL AND end_ms IS NOT NULL AND start_ms>=0 AND end_ms>start_ms)));
+CREATE TABLE jobs(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources, state TEXT NOT NULL, transcript_id TEXT REFERENCES transcripts, data JSONB NOT NULL);
+CREATE INDEX jobs_status ON jobs(state);
+CREATE TABLE attempts(id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES jobs, data JSONB NOT NULL);
+CREATE TABLE provider_usage(id TEXT PRIMARY KEY, data JSONB NOT NULL);
+CREATE TABLE analyses(id TEXT PRIMARY KEY, source_id TEXT NOT NULL REFERENCES sources, transcript_id TEXT NOT NULL REFERENCES transcripts, data JSONB NOT NULL);
+CREATE TABLE findings(id TEXT PRIMARY KEY, analysis_id TEXT NOT NULL REFERENCES analyses, data JSONB NOT NULL);
+CREATE TABLE evidence_refs(id TEXT PRIMARY KEY, finding_id TEXT NOT NULL REFERENCES findings, segment_id TEXT REFERENCES segments, comment_id TEXT REFERENCES comments, video_id TEXT REFERENCES videos, CHECK ((CASE WHEN segment_id IS NULL THEN 0 ELSE 1 END)+(CASE WHEN comment_id IS NULL THEN 0 ELSE 1 END)+(CASE WHEN video_id IS NULL THEN 0 ELSE 1 END)=1));
+CREATE TABLE checkpoints(id TEXT PRIMARY KEY, data JSONB NOT NULL);
+REVOKE ALL ON SCHEMA yt_research FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA yt_research FROM PUBLIC;
+COMMIT;

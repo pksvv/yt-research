@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from .research import research
 from .api import APIError, Client, resolve
-from .inventory import scan, now
+from .inventory import scan, now, new_uploads
 from .metadata import snapshot
 from .storage import atomic, drive, lock, safe
 
@@ -80,7 +80,12 @@ def step(args, root, guard, client):
         )
         if not channel or channel["id"] != saved["id"]:
             raise ValueError("Missing or inconsistent channel record")
-    result = scan(root, channel, client, guard, verify=args.action != "discover")
+    if args.action == "new-uploads":
+        from datetime import datetime
+        if now() >= datetime.fromisoformat(json.loads(path.read_bytes())["expires_at"]):
+            raise ValueError("Pilot expired")
+        new_uploads(folder, channel, client, guard)
+    result = scan(root, channel, client, guard, verify=args.action not in ("discover","new-uploads"))
     if args.action != "discover":
         name = now().date().isoformat() if args.action == "refresh" else args.snapshot
         info, summary, records = snapshot(
@@ -149,6 +154,7 @@ def main():
             "agent-plist",
             "scheduler-trial",
             "discover",
+            "new-uploads",
             "status",
             "validate",
             "metadata",
@@ -165,6 +171,7 @@ def main():
             "transcribe",
         ],
     )
+    parser.add_argument("--progressive",action="store_true",help="Enable inventory-wide queued processing in bounded runs")
     parser.add_argument("--all-videos", action="store_true", help="Progress comments beyond the frozen sample")
     parser.add_argument("--video")
     parser.add_argument("--max-videos", type=int, default=10, choices=range(1, 11), metavar="1-10")

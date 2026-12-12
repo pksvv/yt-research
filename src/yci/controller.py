@@ -170,13 +170,33 @@ def run(args, step):
                     if progress["status"] != "scanned":
                         return finish("partial")
                     folder = active_folder(root)
+                progressive = getattr(args, "progressive", False)
+                if progressive and not args.offline and api.calls < api.limit:
+                    stage("new-uploads")
                 snap = stage("metadata")
                 partial = bool(snap["pending"])
                 if not partial and snap["available"]:
                     stage("sample")
+                    if progressive:
+                        args.all_videos = True
                     comments = stage("comments")
                     partial = bool(comments["pending_comment_videos"])
                     stage("analyze")
+                if progressive and snap["available"] and not args.offline:
+                    import os
+                    from .platform.channel import enqueue, analyze_channel
+                    from .platform.repository import local
+                    from .platform.service import process
+                    with local(root, guard) as repo:
+                        checkpoint()
+                        enqueue(repo,"recent")
+                        for job_id in repo.ready(args.max_videos):
+                            checkpoint()
+                            process(repo,job_id)
+                        if os.getenv("YCI_ALLOW_AI") == "1":
+                            checkpoint()
+                            analyze_channel(repo,args.max_videos)
+                        partial |= bool(repo.ready(1))
                 result = stage("report")  # includes validation before publishing
                 state["coverage"] = {
                     k: result[k]

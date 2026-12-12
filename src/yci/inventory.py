@@ -103,28 +103,38 @@ def scan(root, channel, api, guard, page_limit=5, verify=False, after_commit=lam
             visited.add(token)
             index += 1
 
-    def collect(stream):
+    def merge(stream, page):
         nonlocal unavailable, repeats
+        for item in page['items']:
+            snippet = item['snippet']
+            vid = snippet.get('resourceId', {}).get('videoId')
+            if not re.fullmatch('[A-Za-z0-9_-]{11}', vid or ''):
+                unavailable += 1
+                continue
+            when = page['collected_at']
+            if vid in videos:
+                repeats += 1
+            row = videos.setdefault(vid, dict(video_id=vid, ownership='unknown',
+                first_seen_at=when, verified_at=when, memberships={}))
+            owner = snippet.get('videoOwnerChannelId')
+            if owner:
+                row['ownership'] = 'owned' if owner == channel['id'] else 'external'
+            row['first_seen_at'] = min(row['first_seen_at'], when)
+            row['verified_at'] = max(row['verified_at'], when)
+            row['memberships'][item['id']] = dict(playlist=stream, position=snippet.get('position'))
+    def collect(stream):
         for page in pages(stream):
-            for item in page['items']:
-                snippet = item['snippet']
-                vid = snippet.get('resourceId', {}).get('videoId')
-                if not re.fullmatch('[A-Za-z0-9_-]{11}', vid or ''):
-                    unavailable += 1
-                    continue
-                when = page['collected_at']
-                if vid in videos:
-                    repeats += 1
-                row = videos.setdefault(vid, dict(video_id=vid, ownership='unknown',
-                    first_seen_at=when, verified_at=when, memberships={}))
-                owner = snippet.get('videoOwnerChannelId')
-                if owner:
-                    row['ownership'] = 'owned' if owner == channel['id'] else 'external'
-                row['first_seen_at'] = min(row['first_seen_at'], when)
-                row['verified_at'] = max(row['verified_at'], when)
-                row['memberships'][item['id']] = dict(playlist=stream, position=snippet.get('position'))
+            merge(stream, page)
+
 
     collect(uploads)
+    delta_file = safe(folder / "state/upload-head.json")
+    if delta_file.exists():
+        head = json.loads(delta_file.read_bytes())
+        if digest(head["data"]) != head["checksum"]:
+            raise ValueError("Invalid incremental upload receipt")
+        for observed in head["data"]["items"].values():
+            merge(uploads, {"items": [observed["item"]], "collected_at": observed["at"]})
     for page in pages('playlists'):
         for item in page['items']:
             playlists[item['id']] = item['snippet'].get('title')
@@ -168,3 +178,50 @@ def scan(root, channel, api, guard, page_limit=5, verify=False, after_commit=lam
             atomic(folder/name, data, guard)
         atomic(summary, result, guard)
     return result
+
+
+def new_uploads(folder, channel, api, guard):
+    """Advance one head page, stopping at the last completed traversal's anchor."""
+    stream = channel["contentDetails"]["relatedPlaylists"]["uploads"]
+    state = safe(folder / "state")
+    base = state / digest(stream)
+    epoch = safe(base / "epoch.json")
+    generation = json.loads(epoch.read_bytes()) if epoch.exists() else 0
+    first = read_receipt(base / str(generation) / "000000.json", stream, None)
+    path = safe(state / "upload-head.json")
+    head = dict(anchor=next((i["id"] for i in first["items"]), None),
+                next=None, first=None, day=None, items={})
+    if path.exists():
+        receipt = json.loads(path.read_bytes())
+        head = receipt["data"]
+        if digest(head) != receipt["checksum"]:
+            raise ValueError("Invalid incremental upload receipt")
+    today = now().date().isoformat()
+    if head["day"] == today and not head["next"]:
+        return
+    try:
+        response = api("playlistItems", playlistId=stream, part="snippet", maxResults=50,
+                       pageToken=head["next"], fields="nextPageToken,items(id,snippet(resourceId(videoId),videoOwnerChannelId,position))")
+    except APIError as exc:
+        if head["next"] and str(exc) == "invalidPageToken":
+            head.update(next=None, first=None)
+            atomic(path, dict(data=head, checksum=digest(head)), guard)
+        raise
+    stamp = now().isoformat()
+    items = response["items"]
+    if not head["next"]:
+        head["first"] = next((i["id"] for i in items), head["anchor"])
+    token = response.get("nextPageToken")
+    for item in items:
+        if item["id"] == head["anchor"]:
+            token = None
+            break
+        if not item.get("id") or not isinstance(item.get("snippet"),dict):
+            raise ValueError("Invalid uploads head entry")
+        head["items"].setdefault(item["id"], dict(item=item, at=stamp))
+    if token and token == head["next"]:
+        raise ValueError("Repeated incremental cursor")
+    head["next"] = token
+    if not token:
+        head.update(day=today,anchor=head["first"],first=None)
+    atomic(path,dict(data=head,checksum=digest(head)),guard)

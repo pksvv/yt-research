@@ -48,8 +48,18 @@ def snapshot(folder, api, guard, name='initial', limit=5):
     owned = sorted(r['video_id'] for r in rows if r['ownership']=='owned')
     records = []
     checked = 0
-    for start in range(0,len(owned),50):
-        ids = owned[start:start+50]
+    # Preserve the existing immutable batch boundaries when new uploads arrive.
+    known, groups = set(), []
+    for existing in sorted(safe(folder/'snapshots'/name).glob('*.json')):
+        ids = json.loads(safe(existing).read_bytes())['data']['ids']
+        if digest(ids)+'.json' != existing.name or len(ids) != len(set(ids)) or known.intersection(ids):
+            raise ValueError('Invalid metadata batch identity')
+        known.update(ids)
+        groups.append(ids)
+    missing = [vid for vid in owned if vid not in known]
+    groups.extend(missing[n:n+50] for n in range(0,len(missing),50))
+    eligible = set(owned)
+    for ids in groups:
         path = safe(folder/'snapshots'/name/(digest(ids)+'.json'))
         if not path.exists():
             if api is None or api.calls >= limit:
@@ -66,9 +76,9 @@ def snapshot(folder, api, guard, name='initial', limit=5):
                 normalize(item,data['observed_at'])
             atomic(path, dict(data=data,checksum=digest(data)),guard)
         data = read_batch(path,ids)
-        checked += len(ids)
+        checked += len(eligible.intersection(ids))
         for item in data['items']:
-            if item['snippet']['channelId']==info['channel']['id']:
+            if item['id'] in eligible and item['snippet']['channelId']==info['channel']['id']:
                 records.append(normalize(item,data['observed_at']))
     summary = dict(snapshot=name, eligible=len(owned), checked=checked,
                    available=len(records), omitted_or_external=checked-len(records),

@@ -47,11 +47,53 @@ class Repository(Protocol):
     def attempt(self, key, provider, outcome, seconds): ...
     def candidates(self, source): ...
     def put(self, source, artifact, method): ...
+    def ready(self, limit): ...
+    def throttle(self, provider, seconds=None): ...
+    def artifact(self, source, key): ...
+    def speech(self, source, path, language): ...
+    def analysis(self, key): ...
+    def save_analysis(self, key, source, data): ...
+    def reserve(self, provider, model, bound, cap): ...
+    def settle(self, receipt, cost, inputs, outputs): ...
 
 
 class LocalRepository:
     def __init__(self, root, guard, db):
         self.root, self.guard, self.db = root, guard, db
+
+    def analysis(self, key):
+        row = self.db.execute("select data from analysis where id=?", (key,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def save_analysis(self, key, source, data):
+        with self.db:
+            self.guard()
+            self.db.execute(
+                "insert or replace into analysis values(?,?,?)",
+                (key, source, json.dumps(data, ensure_ascii=False)),
+            )
+
+    def reserve(self, provider, model, bound, cap):
+        with self.db:
+            self.guard()
+            self.db.execute("begin immediate")
+            spent = self.db.execute(
+                "select coalesce(sum(coalesce(cost,reserved)),0) from usage"
+            ).fetchone()[0]
+            if spent + bound > cap:
+                raise Failure("budget_exhausted")
+            return self.db.execute(
+                "insert into usage(provider,model,reserved,created) values(?,?,?,?)",
+                (provider, model, bound, time.time()),
+            ).lastrowid
+
+    def settle(self, receipt, cost, inputs, outputs):
+        with self.db:
+            self.guard()
+            self.db.execute(
+                "update usage set cost=?,inputs=?,outputs=? where id=?",
+                (cost, inputs, outputs, receipt),
+            )
 
     def job(self, key):
         row = self.db.execute("select * from jobs where id=?", (key,)).fetchone()
@@ -142,6 +184,11 @@ class LocalRepository:
             ).fetchone()[0]
         )
 
+    def input_file(self, spec):
+        from .media import input_file
+
+        return input_file(spec, self.root / "platform/staging", self.guard)
+
     def candidates(self, source):
         return [
             verify(p.parent)
@@ -158,7 +205,7 @@ class LocalRepository:
             self.guard,
             artifact.language,
             method,
-            {"source_id": source},
+            {"source_id": source, **(artifact.lineage or {})},
         )
 
     def artifact(self, source, key):

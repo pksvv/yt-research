@@ -13,7 +13,7 @@ PUBLIC = re.compile(
     "|".join(
         (
             r"channel\.json|inventory\.(?:csv|jsonl)|(?:progress|playlists|reconciliation|playlist_check|editorial)\.json",
-            r"reports/index\.html",
+            r"reports/index\.html|state/upload-head\.json",
             rf"samples/{GEN}\.json",
             rf"snapshots/{GEN}/{HASH}\.json",
             rf"state/{HASH}/(?:epoch\.json|[0-9]+/[0-9]+\.json)",
