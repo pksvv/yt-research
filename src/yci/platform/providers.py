@@ -215,14 +215,16 @@ def official(video, languages, timeout):
             if t["snippet"]["language"] == lang and not t["snippet"].get("isDraft")
         ]
         for track in sorted(
-            suitable, key=lambda t: t["snippet"].get("trackKind") == "ASR"
+            suitable, key=lambda t: t["snippet"].get("trackKind", "").lower() == "asr"
         ):
             body = get(base + "/" + quote(track["id"], safe="") + "?tfmt=vtt")
             return Artifact(
                 body,
                 "vtt",
                 lang,
-                "automatic" if track["snippet"].get("trackKind") == "ASR" else "manual",
+                "automatic"
+                if track["snippet"].get("trackKind", "").lower() == "asr"
+                else "manual",
                 {"track_id": track["id"]},
             )
     raise Failure("language_unavailable")

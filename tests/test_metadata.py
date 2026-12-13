@@ -52,7 +52,11 @@ class Snapshots(unittest.TestCase):
             info,counts,rows=snapshot(self.path,client,lambda:None,limit=1)
             publish(self.path,lambda:None,info,inv,counts,rows)
             html=(self.path/'reports/index.html').read_text()
-            self.assertNotIn('<script>',html)
+            from yci.report import FILTER, FILTER_HASH
+            self.assertEqual(html.count('<script>'),1)
+            self.assertIn('<script>'+FILTER+'</script>',html)
+            self.assertIn("script-src 'sha256-"+FILTER_HASH+"'",html)
+            self.assertNotIn('<script>bad()',html)
             self.assertIn(f"{len(rows)} of 51",html)
             if rows:
                 self.assertIn('&lt;script&gt;',html)

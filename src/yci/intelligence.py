@@ -5,6 +5,7 @@ import json
 import math
 import re
 import subprocess
+from pathlib import Path
 from datetime import datetime
 
 from .inventory import digest, now
@@ -91,16 +92,23 @@ def image_file(folder, key, source, guard):
     if source is not None:
         if not raw.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
             raise ValueError("Expected a PNG or JPEG thumbnail")
-        checked = subprocess.run(
-            ["/usr/bin/sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
-            capture_output=True,
-            timeout=15,
-        )
-        if (
-            checked.returncode
-            or len(re.findall(rb"pixel(?:Width|Height): [1-9]\d*", checked.stdout)) != 2
-        ):
-            raise ValueError("Unreadable thumbnail")
+        if Path("/usr/bin/sips").is_file():
+            checked = subprocess.run(
+                ["/usr/bin/sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
+                capture_output=True,
+                timeout=15,
+            )
+            if (
+                checked.returncode
+                or len(re.findall(rb"pixel(?:Width|Height): [1-9]\d*", checked.stdout)) != 2
+            ):
+                raise ValueError("Unreadable thumbnail")
+        else:
+            from PIL import Image
+            with Image.open(path) as image:
+                if image.format not in {"PNG","JPEG"} or min(image.size)<=0:
+                    raise ValueError("Unreadable thumbnail")
+                image.verify()
         if not dest.exists():
             atomic(dest, raw, guard)
         elif hashlib.sha256(dest.read_bytes()).hexdigest() != key:

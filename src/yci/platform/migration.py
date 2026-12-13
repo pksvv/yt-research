@@ -15,6 +15,7 @@ from .service import normalize
 def records(repo):
     sources = set()
     bases = {}
+    videos = {}
 
     def source(s):
         if s not in sources:
@@ -38,15 +39,16 @@ def records(repo):
             vid = row["video_id"]
             s = "youtube:" + vid
             yield from source(s)
-            yield (
-                "videos",
-                dict(
+            prior = videos.get(vid)
+            if not prior or row["ownership"] == "owned":
+                if prior and prior["channel_id"] and prior["channel_id"] != cid:
+                    raise ValueError("Multiple owners for video")
+                videos[vid] = dict(
                     id=vid,
                     source_id=s,
                     channel_id=cid if row["ownership"] == "owned" else None,
                     ownership=row["ownership"],
-                ),
-            )
+                )
             for mid, m in row["memberships"].items():
                 yield (
                     "memberships",
@@ -98,6 +100,8 @@ def records(repo):
                     data=json.loads(safe(p).read_bytes()),
                 ),
             )
+    for vid in sorted(videos):
+        yield "videos", videos[vid]
     for r in repo.db.execute("select * from sources order by source"):
         yield from source(r["source"])
         bases.setdefault(r["source"], set()).add(safe(repo.root / r["location"]))

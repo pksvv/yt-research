@@ -17,6 +17,9 @@ class PlatformTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+        runtime = patch("yci.storage.RUNTIME", self.root / "runtime")
+        runtime.start()
+        self.addCleanup(runtime.stop)
         self.sdk = Transcription(lambda: local(self.root, lambda: None))
         self.env = patch.dict(os.environ, {"YCI_CAPTIONS_PERMITTED": "1"})
         self.env.start()
@@ -261,3 +264,123 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(
             second, scan(self.root, CHANNEL, None, lambda: None, verify=True)
         )
+
+    def test_channel_dashboard_and_audience_evidence(self):
+        from yci.storage import atomic
+        from yci.inventory import digest
+        from yci.platform.channel import enqueue, analyze_channel, panel
+        from yci.platform.migration import dry_run
+
+        cid = "UC" + "a" * 22
+        vid = "abcdefghijk"
+        folder = self.root / "channels" / cid
+        fixture = Path(__file__).parent / "fixtures/research_sample.json"
+        channel = {
+            "id": cid,
+            "snippet": {"title": "Synthetic channel"},
+            "statistics": {},
+            "contentDetails": {"relatedPlaylists": {"uploads": "UUfixture"}},
+        }
+        atomic(self.root / "active.json", dict(id=cid, subject="@fixture"))
+        info = dict(channel=channel, expires_at="2099-01-01T00:00:00Z")
+        atomic(folder / "channel.json", info)
+        atomic(folder / "playlists.json", {})
+        atomic(
+            folder / "inventory.jsonl",
+            (
+                json.dumps(dict(video_id=vid, ownership="owned", memberships={})) + "\n"
+            ).encode(),
+        )
+        batch = dict(
+            ids=[vid],
+            observed_at="2026-12-01T00:00:00Z",
+            items=[
+                dict(
+                    id=vid,
+                    snippet=dict(
+                        title="Plan comparison",
+                        publishedAt="2025-01-01T00:00:00Z",
+                        channelId=cid,
+                    ),
+                    contentDetails=dict(duration="PT21S"),
+                    statistics=dict(viewCount="100"),
+                )
+            ],
+        )
+        atomic(
+            folder / "snapshots" / "initial" / (digest([vid]) + ".json"),
+            dict(data=batch, checksum=digest(batch)),
+        )
+        comment = dict(
+            comment_id="q1",
+            video_id=vid,
+            parent_id=None,
+            text="Which plan includes delivery?",
+            creator=False,
+        )
+        atomic(
+            folder / "videos" / vid / "comments/initial/parts/1.jsonl",
+            (json.dumps(comment) + "\n").encode(),
+        )
+
+        def send(provider, model, packet):
+            citation = dict(
+                evidence_id="s1",
+                statement="Compare delivery costs",
+                attribution="creator",
+            )
+            answer = dict(
+                summary=citation,
+                primary_topic=citation,
+                findings=[
+                    dict(
+                        category="audience_question",
+                        statement="A viewer asks about delivery.",
+                        attribution="audience",
+                        evidence_id="comment:q1",
+                    )
+                ],
+            )
+            return json.dumps(answer), (10, 20), "fixture"
+
+        with (
+            self.sdk.repository() as r,
+            patch.dict(
+                os.environ,
+                {
+                    "YCI_ALLOW_AI": "1",
+                    "LLM_PRIMARY_PROVIDER": "openai",
+                    "OPENAI_MODEL": "fixture",
+                    "OPENAI_INPUT_USD_PER_M": "1",
+                    "OPENAI_OUTPUT_USD_PER_M": "1",
+                    "YCI_AI_BUDGET_USD": "0.1",
+                },
+            ),
+        ):
+            key = enqueue(r, "recent")[0]
+            process(
+                r,
+                key,
+                {
+                    "youtube-transcript-api": lambda *args: Artifact(
+                        fixture.read_bytes(), "json", "hi", "manual"
+                    )
+                },
+            )
+            with patch(
+                "yci.platform.channel.analyze",
+                side_effect=lambda repo, job, context: analyze(
+                    repo, job, send=send, context=context
+                ),
+            ):
+                self.assertEqual(analyze_channel(r, 1), 1)
+                self.assertEqual(analyze_channel(r, 1), 0)
+            from yci.platform.channel import channel_rows
+
+            _, rows = channel_rows(r)
+            html = panel(r, cid, rows)
+            self.assertIn("1 of 1", html)
+            self.assertIn("&amp;lc=q1", html)
+            self.assertIn("Which plan includes delivery?", html)
+            self.assertIn("&amp;t=0s", html)
+            self.assertEqual(dry_run(r)["counts"]["evidence_refs"], 3)

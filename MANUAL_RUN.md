@@ -174,3 +174,70 @@ mv -i "$HOME/Library/LaunchAgents/com.vipul.yt-research.plist" .runtime/disabled
 ```
 
 Detailed service logs project ki .runtime directory mein com.vipul.yt-research.out.log aur com.vipul.yt-research.err.log hain. Trial logs mein .trial suffix hai. Repeated errors par pehle health dekhein, cause correct karein, phir manual retry karein.
+
+## Unified platform
+
+Start in the project directory. Use the installation commands in README.md. The existing enrollment and model files on this Mac are sufficient. The YouTube key can be exported or supplied in this project's private .env. For other configuration, export the variables in .env.example into the launching process. Keep secrets out of shell history and Git.
+
+### Process a channel
+
+1. Run `./yci discover @handle`. A channel URL or channel ID also works. A display name returns candidates for confirmation. Selecting another channel preserves the previous channel directory and changes the active selection.
+2. Run `./yci run --requests 8` repeatedly until the initial metadata snapshot completes. The frozen initial sample defaults to 12. Set YCI_INITIAL_SAMPLE_SIZE before creating a new sample to change its size.
+3. Run `./yci platform queue-channel --scope sample --limit 8` for a pilot. The command prints job IDs. Use `--scope recent` or `--scope views` to prioritize a larger inventory. Queuing spends no AI budget.
+4. Run `./yci platform work --limit 8` or `./yci platform work --id JOB_ID`. Repeating work resumes eligible jobs and skips completed requests. Check `./yci platform status JOB_ID`. An unavailable job records its reason. After correcting that condition use `./yci platform retry JOB_ID` and run the worker.
+5. For permitted external AI analysis, set YCI_ALLOW_AI=1, the selected API key and model, price per million input and output tokens, and a positive YCI_AI_BUDGET_USD. Set LLM_PRIMARY_PROVIDER to anthropic or openai. Set LLM_FALLBACK_PROVIDER only when both providers may receive the same input. Run `./yci platform analyze JOB_ID` for a standalone result, or `./yci platform analyze-channel --limit 5` to include stored comments and title evidence in the channel report.
+6. Run `./yci report` and open the active channel's reports/index.html on Toshiba. Search the inventory, transcripts and cited findings. `./yci platform stats` shows provider outcomes, usage and reserved costs.
+
+For a measured, approved full-channel run, `./yci run --progressive --requests 8 --max-videos 5` advances discovery, metadata, comments, transcript jobs, eligible AI and reporting in bounded batches. Repeat this same command from the scheduler to continue. Automatic scheduling remains an operator choice. The Day 7 launchd plist uses the ordinary run unless explicitly configured for progressive mode. `./yci new-uploads` checks one new uploads page per invocation, stopping at the saved anchor. `./yci comments --all-videos --max-videos 5 --requests 8` progresses comments independently.
+
+### Transcribe without a channel
+
+```sh
+./yci platform submit 'https://www.youtube.com/watch?v=VIDEO_ID'
+./yci platform submit --file /absolute/path/captions.vtt --language hi
+./yci platform submit --file /absolute/path/recording.m4a --providers faster-whisper
+./yci platform submit VIDEO_ID --file /absolute/path/authorized.m4a --providers official-captions,faster-whisper
+./yci platform work --limit 5
+./yci platform status JOB_ID
+./yci platform export JOB_ID --format segments
+./yci platform export JOB_ID --format cleaned_text
+```
+
+Replace VIDEO_ID with the actual 11-character ID. For a batch, submit each source then call work with the desired limit. File imports accept TXT, SRT, VTT and arrays of JSON snippets in seconds. The record export includes the original text, cleaned cues, language, provider, version, content hash and quality indicators. Use a registered media alias to avoid putting private paths in client requests. Set YCI_MEDIA_MANIFEST to an absolute path to private JSON of this form:
+
+```json
+{"meeting":{"path":"/absolute/path/authorized.wav","sha256":"FULL_64_CHARACTER_SHA256"}}
+```
+
+An authorized remote audio registration uses url, format and sha256 instead of path. The operator controls the exact HTTPS URL. The worker stages up to 128 MiB on Toshiba, verifies the hash and deletes the staged file after the attempt. Submit with `./yci platform submit --media meeting --providers faster-whisper`. Choose `openai-audio` explicitly for cloud transcription, enable TRANSCRIPTION_CLOUD_ENABLED, set the OpenAI key, per-minute price and budget. Larger than 25 MB requires local speech or externally prepared authorized chunks. Local and Slack audio stay local by default.
+
+Use YCI_CAPTION_ORDER to set the online caption sequence. Set YCI_CAPTIONS_PERMITTED=1 only for a workload where the chosen automated method is permitted. For an owned or managed channel, official-captions takes an editor-authorized YCI_CAPTIONS_OAUTH_TOKEN. An API key alone does not grant download rights. Retry after credentials or permissions change. Local imports and speech run offline.
+
+### Python SDK and REST API
+
+```python
+from yci.platform.service import Transcription
+
+client = Transcription()
+job = client.submit(path="/absolute/path/captions.srt", language="hi")
+client.work(key=job)
+print(client.status(job)["state"])
+record = client.transcript(job)
+print(record["segments"][0])
+```
+
+Set a random YCI_API_TOKEN of at least 32 ASCII characters in the server and authorized client environments. `./yci platform serve` listens on 127.0.0.1:8765. Run the worker separately, so HTTP submission returns immediately and inference can resume after a service restart. This is a single-trust-domain local API. Anyone with the token can read its jobs. Use distinct scoped identities before a multiuser or network deployment.
+
+| Method | Route | Result |
+|---|---|---|
+| POST | /jobs | 202 and job ID. JSON accepts source (YouTube URL or ID), registered media alias, language and ordered providers. |
+| GET | /jobs/{id} | State, retries, eligibility time, result ID and sanitized reason. |
+| POST | /jobs/{id}/retry | Reset an eligible failed or unavailable job. |
+| GET | /jobs/{id}/transcript?form=record | Full normalized transcript. Other forms are segments, raw and clean. |
+| GET | /providers | Supported caption and local providers and permission setting. |
+
+Send Authorization: Bearer followed by the token on every request. POST /jobs accepts at most 4 KiB. Clients cannot supply arbitrary host URLs or local paths. A busy retry returns 409. The worker can keep operating with the API stopped.
+
+### Validate and publish changes
+
+`./yci platform migration-check` validates local rows and foreign keys in memory and prints counts and hashes. Add `--export` to materialize a restartable local export on Toshiba. Run the offline test suite, stage intended source files, run `.venv/bin/python tools/scan_secrets.py`, then commit and push the feature branch. Do not stage the private environment, models, runtime directory or bulk data.

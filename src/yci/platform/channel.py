@@ -165,11 +165,13 @@ def panel(repo, channel, rows):
     states = Counter()
     providers = Counter()
     topics = Counter()
+    cohorts = {}
+    opportunities = []
     details = []
     analysis_count = 0
     jobs = repo.db.execute(
         "select j.* from jobs j join channel_sources c on j.source=c.source "
-        "where c.channel=? order by j.updated desc",
+        "where c.channel=? order by (j.state='complete') desc,j.updated desc",
         (channel,),
     ).fetchall()
     seen = set()
@@ -208,7 +210,31 @@ def panel(repo, channel, rows):
                 )
                 if f["category"] == "primary_topic":
                     unique_topics.add(f["statement"].casefold())
+                if f["category"] in {
+                    "content_gap",
+                    "follow_up",
+                    "business_opportunity",
+                    "audience_request",
+                }:
+                    opportunities.append(
+                        f'<li>{escape(f["statement"])} · <a href="{url}">{escape(row["title"])}</a></li>'
+                    )
             topics.update(unique_topics)
+            if row["views"] is not None:
+                from datetime import datetime
+                from ..sample import band
+
+                age = max(
+                    1,
+                    (
+                        datetime.fromisoformat(row["observed_at"])
+                        - datetime.fromisoformat(row["published"])
+                    ).days,
+                )
+                for topic in unique_topics:
+                    cohorts.setdefault(
+                        (topic, row["published"][:7], band(row)), []
+                    ).append(row["views"] / age)
         details.append(
             f"<details><summary>{escape(row['title'])}</summary><ul>{''.join(content)}</ul><p>{escape(doc['cleaned_text'])}</p></details>"
         )
@@ -223,8 +249,31 @@ def panel(repo, channel, rows):
     def counts(items):
         return ", ".join(f"{escape(k)} {v}" for k, v in items.items()) or "none"
 
+    comparison = "".join(
+        f"<li>{escape(topic)} · {escape(month)} · {escape(band_name)} · {len(group)} videos · {sum(group) / len(group):,.1f} mean lifetime views per day</li>"
+        for (topic, month, band_name), group in sorted(cohorts.items())
+    )
+    search = (
+        '<label>Search transcripts and findings <input type="search" data-filter="passages"></label>'
+        if details
+        else ""
+    )
+    disk = sum(
+        p.stat().st_size
+        for p in (repo.root / "platform").rglob("*")
+        if p.is_file() and not p.is_symlink()
+    )
+    comments = [
+        json.loads(p.read_bytes())
+        for p in (repo.root / "channels" / channel / "videos").glob(
+            "*/comments_state.json"
+        )
+        if "youtube:" + p.parent.name in by_id
+    ]
     return f"""<section><h2>Transcription and AI coverage</h2><p>{sum(providers.values())} of {len(rows)} videos have a completed platform transcript. {analysis_count} have platform AI findings.</p>
     <p>Queue · {counts(states)} · outside queue {len(rows) - len(seen)}. Providers · {counts(providers)}.</p>
     <p>Acquisition attempts {stats[0]} · successes {stats[2] or 0} · elapsed {stats[1] or 0:.1f} seconds.</p>
     <p>Platform-wide AI usage · {usage[0] or 0} input tokens · {usage[1] or 0} output tokens · estimated USD {usage[2] or 0:.5f} · unresolved reservations USD {usage[3] or 0:.5f}.</p>
-    <p>Topics by analyzed video · {counts(topics)}.</p>{"".join(details)}</section>"""
+    <p>Comment collection · {len(comments)} videos touched · {sum(c.get("threads", 0) for c in comments)} top-level comments · {sum(c.get("replies", 0) for c in comments)} replies. Platform directory · {disk / 2**20:.2f} MiB.</p>
+    <p>Topics by analyzed video · {counts(topics)}.</p><ul>{comparison}</ul>{"<h3>Opportunities with source evidence</h3><ul>" + "".join(opportunities) + "</ul>" if opportunities else ""}
+    {search}<div id="passages">{"".join(details)}</div></section>"""

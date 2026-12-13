@@ -1,5 +1,22 @@
 # YouTube Channel Intelligence Engine
 
+## Unified transcription and research
+
+The feature branch adds a persistent caption and speech queue, a Python SDK, CLI and authenticated local REST service. A bounded progressive run can discover new uploads, process comments beyond the initial sample, acquire permitted transcripts and analyze evidence with a configured Claude or GPT model.
+
+Install from this checkout with Python 3.13 and run the offline suite:
+
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -e '.[api,captions,test]'
+.venv/bin/python -m unittest discover -s tests -v
+./yci platform --help
+```
+
+On the enrolled Mac, `./yci attach` verifies the existing Toshiba marker from a fresh checkout. Use `./yci enrol` only for a new volume. For offline speech install `requirements-speech.txt`, provide Homebrew FFmpeg and stage the verified medium snapshot with `./yci stage-model`. The core needs no sibling project. See the [operator instructions](MANUAL_RUN.md#unified-platform), [audit](docs/CONSOLIDATION.md), [schema and migration contract](docs/PLATFORM.md), and [benchmarks and limitations](docs/BENCHMARKS.md).
+
+The sections below describe the original Day 7 pilot and its existing commands.
+
 **Day 7 · 12 December 2026.** Run the pipeline manually on the enrolled Toshiba and open its channel strategy report. The [manual trigger and orchestration guide](MANUAL_RUN.md) includes copyable commands, a stage diagram, expected output, recovery and the supervised launchd trial.
 
 ```sh

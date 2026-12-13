@@ -75,7 +75,7 @@ def lock():
 
 
 @contextmanager
-def drive(enrol=False):
+def drive(enrol=False, attach=False):
     if not safe(MOUNT).is_mount():
         raise ValueError('Toshiba is not mounted')
     info = plistlib.loads(subprocess.check_output(
@@ -93,9 +93,15 @@ def drive(enrol=False):
         safe(MARKER)
         safe(CONFIG)
         if not CONFIG.exists():
-            if not enrol or MARKER.exists() or MARKER.parent.exists():
+            if attach and MARKER.is_file():
+                prior=json.loads(MARKER.read_bytes())
+                if prior.get("uuid") != uid or not isinstance(prior.get("marker"),str) or len(prior["marker"]) != 32:
+                    raise ValueError("Invalid existing enrollment")
+                atomic(CONFIG, prior)
+            elif not enrol or MARKER.exists() or MARKER.parent.exists():
                 raise ValueError('Drive is not enrolled or destination already exists')
-            atomic(CONFIG, dict(uuid=uid, marker=uuid.uuid4().hex))
+            else:
+                atomic(CONFIG, dict(uuid=uid, marker=uuid.uuid4().hex))
         config = json.loads(CONFIG.read_bytes())
         if config['uuid'] != uid:
             raise ValueError('Wrong drive UUID')

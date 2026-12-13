@@ -1,5 +1,7 @@
 """Static HTML using public source values, ordering and basic arithmetic."""
 
+import base64
+import hashlib
 from collections import Counter
 from datetime import datetime, timezone
 from html import escape
@@ -8,6 +10,18 @@ from urllib.parse import quote
 from .inventory import now, digest
 from .strategy import panel as strategy_panel
 from .storage import atomic
+
+
+FILTER = """document.querySelectorAll('[data-filter]').forEach(input => {
+  const target = document.getElementById(input.dataset.filter);
+  input.addEventListener('input', () => {
+    const term = input.value.trim().toLocaleLowerCase();
+    target.querySelectorAll('tbody tr,details').forEach(row => {
+      row.hidden = !row.textContent.toLocaleLowerCase().includes(term);
+    });
+  });
+});"""
+FILTER_HASH = base64.b64encode(hashlib.sha256(FILTER.encode()).digest()).decode()
 
 
 def fmt(n):
@@ -49,7 +63,7 @@ def research_panel(summary, rows):
     <p>{summary["caption_flags"]} sampled videos have a positive API caption flag.
     {summary["imported"]} have an imported transcript and {summary.get("transcribed", 0)} have a selected local speech transcript. A missing flag cannot rule out other transcript sources.</p>
     <p>Local text and subtitle imports are enabled. Google caption downloads require caption-edit access.
-    The two third-party adapters accept authorised exports offline. Local speech requires independently supplied audio.</p></section>"""
+    The shared worker can also acquire permitted online caption tracks. Local speech requires independently supplied audio.</p></section>"""
 
 
 def evidence_panel(reviews, rows, demo=False):
@@ -177,7 +191,7 @@ def publish(folder, guard, info, inventory, summary, rows):
             platform_panel = panel(repository, channel["id"], rows)
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-{FILTER_HASH}'">
 <title>{title} · Channel research</title>
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f5f6f2;color:#192e36;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}}
@@ -210,8 +224,8 @@ footer{{font-size:14px;color:#49626a}}summary{{cursor:pointer;font-weight:650}}@
 {evidence_panel(summary.get("evidence_reviews", {}), rows)}
 <section><h2>Most viewed videos</h2><p>Lifetime public views favour older releases. This ranking does not adjust for age or format.</p>{table(ranked[:10])}</section>
 <section><h2>Latest releases</h2>{table(recent[:10])}</section>
-<section><details><summary>Browse all {fmt(len(rows))} videos by publication date</summary>{table(recent)}</details></section>
+<section><details><summary>Browse all {fmt(len(rows))} videos by publication date</summary><label>Search inventory <input type="search" data-filter="video-list"></label><div id="video-list">{table(recent)}</div></details></section>
 <footer>Inventory source · YouTube Data API v3. Channel counters observed {escape(info.get("collected_at", "")[:10])}. Subscriber totals may be rounded.
 Mean views use {fmt(len(views))} available counts. A dash means unavailable. Dates use UTC.
-Generated {now().date()} · Refresh or remove before {escape(refresh_by)}.</footer></main></body></html>"""
+Generated {now().date()} · Refresh or remove before {escape(refresh_by)}.</footer></main><script>{FILTER}</script></body></html>"""
     atomic(folder / "reports" / "index.html", document.encode(), guard)

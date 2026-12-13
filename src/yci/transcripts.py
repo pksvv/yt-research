@@ -17,8 +17,14 @@ def ms(value):
     return sum(n * weight for n, weight in zip(reversed(parts), (1, 1000, 60000, 3600000)))
 
 
+def decode_text(raw):
+    if raw.startswith((b"\xff\xfe",b"\xfe\xff")):
+        return raw.decode("utf-16")
+    return raw.decode("utf-8-sig")
+
+
 def parse(raw, kind):
-    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").strip()
+    text = decode_text(raw).replace("\r\n", "\n").replace("\r", "\n").strip()
     if not text or "\x00" in text:
         raise ValueError("Empty or invalid text")
     if kind == "txt":

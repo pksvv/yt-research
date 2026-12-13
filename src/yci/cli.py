@@ -43,6 +43,9 @@ def execute(args):
 
         with lock():
             return dict(model=str(stage()), revision=REVISION)
+    if args.action == "attach":
+        with lock(), drive(attach=True):
+            return dict(storage="attached")
     with lock(), drive(args.action == "enrol") as (root, guard):
         if args.action == "enrol":
             print("Toshiba enrolled")
@@ -144,6 +147,7 @@ def main():
         "action",
         choices=[
             "enrol",
+            "attach",
             "run",
             "health",
             "pause",

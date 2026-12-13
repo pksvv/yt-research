@@ -190,13 +190,13 @@ def run(args, step):
                     with local(root, guard) as repo:
                         checkpoint()
                         enqueue(repo,"recent")
-                        for job_id in repo.ready(args.max_videos):
+                        for job_id in repo.ready(args.max_videos,folder.name):
                             checkpoint()
                             process(repo,job_id)
                         if os.getenv("YCI_ALLOW_AI") == "1":
                             checkpoint()
                             analyze_channel(repo,args.max_videos)
-                        partial |= bool(repo.ready(1))
+                        partial |= bool(repo.ready(1,folder.name))
                 result = stage("report")  # includes validation before publishing
                 state["coverage"] = {
                     k: result[k]

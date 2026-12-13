@@ -47,7 +47,7 @@ class Repository(Protocol):
     def attempt(self, key, provider, outcome, seconds): ...
     def candidates(self, source): ...
     def put(self, source, artifact, method): ...
-    def ready(self, limit): ...
+    def ready(self, limit, channel=None): ...
     def throttle(self, provider, seconds=None): ...
     def artifact(self, source, key): ...
     def speech(self, source, path, language): ...
@@ -125,13 +125,14 @@ class LocalRepository:
             )
         return self.job(key)
 
-    def ready(self, limit):
+    def ready(self, limit, channel=None):
         return [
             r[0]
             for r in self.db.execute(
                 "select id from jobs where state in ('pending','running','retry_pending') and due<=? "
+                "and (? is null or source in (select source from channel_sources where channel=?)) "
                 "order by priority desc, updated,id limit ?",
-                (time.time(), limit),
+                (time.time(), channel, channel, limit),
             )
         ]
 
@@ -161,6 +162,12 @@ class LocalRepository:
             "select location from sources where source=?", (source,)
         ).fetchone()
         if row:
+            if not re.fullmatch(
+                r"platform/sources/[a-f0-9]{64}|channels/UC[\w-]{22}/videos/[\w-]{11}",
+                row[0],
+                re.ASCII,
+            ):
+                raise ValueError("Invalid artifact location")
             return safe(self.root / row[0])
         rel = "platform/sources/" + digest(source)
         if source.startswith("youtube:"):

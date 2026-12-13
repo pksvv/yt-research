@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ..speech_model import sha
 from ..storage import lock, safe
-from ..transcripts import rank
+from ..transcripts import decode_text, rank
 from .providers import (
     CAPTIONS,
     DEFAULT_CAPTIONS,
@@ -58,6 +58,8 @@ def normalize(doc, duration=None):
     flags = []
     if duration and end and end < duration * 1000 * 0.65:
         flags.append("early_end")
+    if duration and end > duration * 1000 + 1000:
+        flags.append("beyond_duration")
     if segments[0]["start_ms"] is None:
         flags.append("untimed")
     return dict(
@@ -65,7 +67,7 @@ def normalize(doc, duration=None):
         cleaned_text="\n".join(s["text"] for s in segments),
         quality=dict(
             status="partial"
-            if "early_end" in flags
+            if {"early_end", "beyond_duration"}.intersection(flags)
             else "unassessed"
             if not duration or not end
             else "validated",
@@ -87,9 +89,13 @@ def request(
 
         if path:
             raise ValueError("Select one audio input")
-        fingerprint = registered(media)["sha256"]
+        registration = registered(media)
+        fingerprint = registration["sha256"]
         file = None
-        method = "faster-whisper"
+        ext = Path(registration.get("path", "")).suffix.lower()
+        method = (
+            "file" if ext in {".vtt", ".srt", ".txt", ".json"} else "faster-whisper"
+        )
     elif path:
         file = safe(Path(path).absolute())
         if not file.is_file():
@@ -103,7 +109,8 @@ def request(
         file = method = fingerprint = None
     else:
         raise ValueError("Supply a video or an authorized local file")
-    if providers is None:
+    choose_default = providers is None
+    if choose_default:
         providers = (list(DEFAULT_CAPTIONS) if video else []) + (
             [method] if method else []
         )
@@ -111,6 +118,8 @@ def request(
             providers = os.environ["YCI_CAPTION_ORDER"].split(",") + (
                 [method] if method else []
             )
+    if providers and method == "file" and providers[-1] == "file" and choose_default:
+        providers = ["file", *providers[:-1]]
     if (
         not providers
         or len(providers) != len(set(providers))
@@ -166,7 +175,7 @@ def result(repo, key):
         acquired_at=data["created_at"],
         content_hash=data["original_hash"],
         format=data["format"],
-        raw_text=raw.decode("utf-8-sig"),
+        raw_text=decode_text(raw),
         lineage=data.get("provenance", {}),
         **normalize(data, spec["duration"]),
     )
@@ -180,7 +189,14 @@ def process(repo, key, adapters=None):
         return job
     spec = job["spec"]
     tries = job["tries"] + 1
-    if tries > 3:
+    limits = {
+        p: int(os.getenv("YCI_" + p.upper().replace("-", "_") + "_ATTEMPTS", "3"))
+        for p in spec["providers"]
+    }
+    if not all(1 <= n <= 10 for n in limits.values()):
+        raise ValueError("Provider attempts must be between 1 and 10")
+    maximum = max(limits.values())
+    if tries > maximum:
         return repo.state(key, "failed", reason="retry_exhausted")
     repo.state(key, "running", tries=tries)
     language = spec["language"]
@@ -210,6 +226,8 @@ def process(repo, key, adapters=None):
     wait = 0
     network_blocked = False
     for provider in spec["providers"]:
+        if tries > limits[provider]:
+            continue
         started = time.monotonic()
         try:
             if provider in CAPTIONS:
@@ -228,7 +246,16 @@ def process(repo, key, adapters=None):
                     wait = max(wait, delay)
                     raise Failure("provider_cooldown", True, True)
                 repo.throttle(provider, 2)
-                timeout = float(os.getenv("YCI_CAPTION_TIMEOUT", "15"))
+                timeout = float(
+                    os.getenv(
+                        "YCI_" + provider.upper().replace("-", "_") + "_TIMEOUT",
+                        os.getenv("YCI_CAPTION_TIMEOUT", "15"),
+                    )
+                )
+                if not 1 <= timeout <= 120:
+                    raise ValueError(
+                        "Provider timeout must be between 1 and 120 seconds"
+                    )
                 try:
                     artifact = adapters[provider](
                         spec["video"], languages_for(language), timeout
@@ -240,6 +267,8 @@ def process(repo, key, adapters=None):
                     if not path.is_file() or sha(path) != spec["sha256"]:
                         raise Failure("source_missing_or_changed")
                     if provider == "file":
+                        if path.stat().st_size > MAX_TEXT:
+                            raise Failure("transcript_too_large")
                         raw = path.read_bytes()
                         if hashlib.sha256(raw).hexdigest() != spec["sha256"]:
                             raise Failure("source_changed")
@@ -287,7 +316,7 @@ def process(repo, key, adapters=None):
             }:
                 repo.throttle(provider, 3600 if exc.stop else 60)
             repo.attempt(key, provider, reason, time.monotonic() - started)
-    if temporary and tries < 3:
+    if temporary and tries < maximum:
         return repo.state(
             key,
             "retry_pending",
