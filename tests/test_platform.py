@@ -265,6 +265,51 @@ class PlatformTests(unittest.TestCase):
             second, scan(self.root, CHANNEL, None, lambda: None, verify=True)
         )
 
+    def test_manual_backfill_freezes_order_and_resumes_page(self):
+        from yci.platform.backfill import backfill
+
+        folder = self.root / "channels" / ("UC" + "a" * 22)
+        (self.root / "active.json").write_text(json.dumps({"subject": "@fixture"}))
+        rows = [
+            dict(
+                video_id=f"{n:011d}", published=f"2020-01-0{n}T00:00:00Z", duration_s=10
+            )
+            for n in (2, 1, 3)
+        ]
+        calls = []
+
+        def work(repo, key):
+            job = repo.job(key)
+            video = job["spec"]["video"]
+            calls.append(video)
+            return job | {
+                "state": "unavailable" if len(calls) != 2 else "retry_pending"
+            }
+
+        with (
+            self.sdk.repository() as repo,
+            patch("yci.platform.backfill.channel_rows", return_value=(folder, rows)),
+            patch("yci.platform.backfill.process", side_effect=work),
+        ):
+            with self.assertRaises(ValueError):
+                backfill(repo, "@different", 2)
+            self.assertEqual(
+                backfill(repo, "@fixture", 2, True)["batch_positions"], [1, 2]
+            )
+            self.assertFalse((folder / "state/backfill-plan.json").exists())
+            first = backfill(repo, "@fixture", 2)
+            self.assertEqual(first["visited"], 1)
+            self.assertEqual(first["waiting"]["stage"], "transcript")
+            rows.append(
+                dict(rows[0], video_id="99999999999", published="2022-01-01T00:00:00Z")
+            )
+            self.assertEqual(backfill(repo, "@fixture", 2)["batch_positions"], [2, 2])
+            last = backfill(repo, "@fixture", 2)
+            self.assertEqual(last["remaining"], 0)
+            self.assertEqual(last["outcomes"], {"transcript_unavailable": 3})
+            self.assertEqual(backfill(repo, "@fixture", 2)["batch_positions"], [])
+            self.assertEqual(calls, [f"{n:011d}" for n in (3, 2, 2, 1)])
+
     def test_channel_dashboard_and_audience_evidence(self):
         from yci.storage import atomic
         from yci.inventory import digest

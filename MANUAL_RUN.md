@@ -241,3 +241,22 @@ Send Authorization: Bearer followed by the token on every request. POST /jobs ac
 ### Validate and publish changes
 
 `./yci platform migration-check` validates local rows and foreign keys in memory and prints counts and hashes. Add `--export` to materialize a restartable local export on Toshiba. Run the offline test suite, stage intended source files, run `.venv/bin/python tools/scan_secrets.py`, then commit and push the feature branch. Do not stage the private environment, models, runtime directory or bulk data.
+
+
+### Manually work backward through a channel, 200 videos at a time
+
+Connect Toshiba. From the project directory, you can inspect the next batch without starting any jobs.
+
+```sh
+./yci platform backfill @casarthakahuja --batch-size 200 --preview
+```
+
+The first run below freezes the order of the active channel's locally discovered videos with metadata, using publication time up to the moment you start. To include uploads missing from the local inventory, run `./yci new-uploads` and `./yci metadata` before that first run. Complete pending discovery and metadata pages first if the inventory is behind. These refresh commands require YouTube API quota and the configured disk reserve.
+
+```sh
+./yci platform backfill @casarthakahuja --batch-size 200
+```
+
+Run the same command manually for each batch. It processes positions 1–200, then 201–400, through the oldest saved video. Uploads discovered later do not shift these positions. Each video uses the existing transcript providers and cache, followed by AI analysis of eligible transcripts with the title and any stored comment evidence. Configure permitted inputs, the AI provider and spending limit as described above. Comment collection and refreshing the dashboard (`./yci report`) are separate commands.
+
+The cursor is saved on Toshiba after each terminal outcome. After Ctrl-C, a budget stop, or a temporary failure, repeat the command to finish the same page. For a provider cooldown, allow its retry delay before repeating. The summary reports cumulative outcomes and remaining positions. Unavailable transcripts and exhausted failures count as visited. Only `ai_complete` counts videos with completed analysis. At zero remaining, repeating the command processes zero videos. The plan and cursor follow the existing channel retention deadline.

@@ -1,17 +1,18 @@
 """Bridge the existing channel receipts to the shared platform."""
 
 from collections import Counter
+import os
 from html import escape
 import json
 from urllib.parse import quote
 
 from ..controller import active_folder
-from ..inventory import now
+from ..inventory import digest, now
 from ..metadata import snapshot
 from ..research import latest
 from ..sample import sample
 from ..storage import safe
-from .analysis import analyze
+from .analysis import VERSION, analyze
 from .providers import Failure
 from .service import request, result
 
@@ -38,22 +39,26 @@ def enqueue(repo, scope, limit=None):
         rows.sort(key=lambda r: r["published"], reverse=True)
     if limit is not None and limit < 1:
         raise ValueError("Queue limit must be positive")
-    ids = []
-    for priority, row in enumerate(rows[:limit]):
-        vid = row["video_id"]
-        spec = request(vid, duration=row["duration_s"] or None)
-        with repo.db:
-            repo.guard()
-            repo.db.execute(
-                "insert or ignore into sources values(?,?)",
-                (spec["source"], str((folder / "videos" / vid).relative_to(repo.root))),
-            )
-            repo.db.execute(
-                "insert or ignore into channel_sources values(?,?)",
-                (folder.name, spec["source"]),
-            )
-        ids.append(repo.save_job(spec, -priority)["id"])
-    return ids
+    return [
+        enqueue_video(repo, folder, row, -index)
+        for index, row in enumerate(rows[:limit])
+    ]
+
+
+def enqueue_video(repo, folder, row, priority):
+    vid = row["video_id"]
+    spec = request(vid, duration=row["duration_s"] or None)
+    with repo.db:
+        repo.guard()
+        repo.db.execute(
+            "insert or ignore into sources values(?,?)",
+            (spec["source"], str((folder / "videos" / vid).relative_to(repo.root))),
+        )
+        repo.db.execute(
+            "insert or ignore into channel_sources values(?,?)",
+            (folder.name, spec["source"]),
+        )
+    return repo.save_job(spec, priority)["id"]
 
 
 def context(folder, row):
@@ -90,74 +95,77 @@ def analyze_channel(repo, limit):
     for j in jobs:
         if j["source"] not in by_id:
             continue
-        evidence = context(folder, by_id[j["source"]])
-        from ..inventory import digest
-        import os
-        from .analysis import VERSION
-
-        fingerprint = digest(
-            [
-                VERSION,
-                j["result"],
-                evidence,
-                [
-                    (p, os.getenv(p.upper() + "_MODEL"))
-                    for p in (
-                        os.getenv("LLM_PRIMARY_PROVIDER", "anthropic"),
-                        os.getenv("LLM_FALLBACK_PROVIDER", ""),
-                    )
-                ],
-            ]
-        )
-        existing = repo.db.execute(
-            "select state,due from ai_jobs where id=?", (fingerprint,)
-        ).fetchone()
-        if existing and (
-            existing["state"] in {"complete", "failed"}
-            or existing["due"] > now().timestamp()
-        ):
+        _, attempted = analyze_video(repo, folder, by_id[j["source"]], j)
+        if not attempted:
             continue
-        with repo.db:
-            repo.guard()
-            repo.db.execute(
-                "insert into ai_jobs(id,job,state,tries,due) values(?,?,'running',1,0) "
-                "on conflict(id) do update set state='running',tries=tries+1",
-                (fingerprint, j["id"]),
-            )
-        try:
-            doc = analyze(repo, j["id"], context=evidence)
-            state, reason, output = "complete", None, doc["id"]
-        except Failure as exc:
-            if exc.code in {
-                "budget_exhausted",
-                "ai_release_required",
-                "configure_positive_budget_and_model_prices",
-                "provider_missing",
-            }:
-                with repo.db:
-                    repo.db.execute(
-                        "update ai_jobs set state='pending', tries=tries-1 where id=?",
-                        (fingerprint,),
-                    )
-                raise
-            tries = repo.db.execute(
-                "select tries from ai_jobs where id=?", (fingerprint,)
-            ).fetchone()[0]
-            state, reason, output = (
-                ("retry_pending" if tries < 3 else "failed"),
-                exc.code,
-                None,
-            )
-        with repo.db:
-            repo.guard()
-            repo.db.execute(
-                "update ai_jobs set state=?,reason=?,result=?,due=? where id=?",
-                (state, reason, output, now().timestamp() + 120, fingerprint),
-            )
         completed += 1
         if completed >= limit:
             break
     return completed
+
+
+def analyze_video(repo, folder, row, j):
+    evidence = context(folder, row)
+    fingerprint = digest(
+        [
+            VERSION,
+            j["result"],
+            evidence,
+            [
+                (p, os.getenv(p.upper() + "_MODEL"))
+                for p in (
+                    os.getenv("LLM_PRIMARY_PROVIDER", "anthropic"),
+                    os.getenv("LLM_FALLBACK_PROVIDER", ""),
+                )
+            ],
+        ]
+    )
+    existing = repo.db.execute(
+        "select state,due from ai_jobs where id=?", (fingerprint,)
+    ).fetchone()
+    if existing and (
+        existing["state"] in {"complete", "failed"}
+        or existing["due"] > now().timestamp()
+    ):
+        return existing["state"], False
+    with repo.db:
+        repo.guard()
+        repo.db.execute(
+            "insert into ai_jobs(id,job,state,tries,due) values(?,?,'running',1,0) "
+            "on conflict(id) do update set state='running',tries=tries+1",
+            (fingerprint, j["id"]),
+        )
+    try:
+        doc = analyze(repo, j["id"], context=evidence)
+        state, reason, output = "complete", None, doc["id"]
+    except Failure as exc:
+        if exc.code in {
+            "budget_exhausted",
+            "ai_release_required",
+            "configure_positive_budget_and_model_prices",
+            "provider_missing",
+        }:
+            with repo.db:
+                repo.db.execute(
+                    "update ai_jobs set state='pending', tries=tries-1 where id=?",
+                    (fingerprint,),
+                )
+            raise
+        tries = repo.db.execute(
+            "select tries from ai_jobs where id=?", (fingerprint,)
+        ).fetchone()[0]
+        state, reason, output = (
+            ("retry_pending" if tries < 3 else "failed"),
+            exc.code,
+            None,
+        )
+    with repo.db:
+        repo.guard()
+        repo.db.execute(
+            "update ai_jobs set state=?,reason=?,result=?,due=? where id=?",
+            (state, reason, output, now().timestamp() + 120, fingerprint),
+        )
+    return state, True
 
 
 def panel(repo, channel, rows):

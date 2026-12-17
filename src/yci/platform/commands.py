@@ -36,6 +36,16 @@ def main(argv):
     q.add_argument("--limit", type=int)
     analysis = sub.add_parser("analyze-channel")
     analysis.add_argument("--limit", type=int, default=1)
+    batch = sub.add_parser(
+        "backfill", help="Manually process the next newest-first batch"
+    )
+    batch.add_argument("channel", help="Active channel handle or ID")
+    batch.add_argument("--batch-size", type=int, default=200)
+    batch.add_argument(
+        "--preview",
+        action="store_true",
+        help="Show next positions without starting the batch",
+    )
     sub.add_parser("stats")
     sub.add_parser("migration-check").add_argument("--export", action="store_true")
     sub.add_parser("serve")
@@ -69,6 +79,10 @@ def main(argv):
             with lock(), mounted() as repo:
                 if args.action == "queue-channel":
                     out = enqueue(repo, args.scope, args.limit)
+                elif args.action == "backfill":
+                    from .backfill import backfill
+
+                    out = backfill(repo, args.channel, args.batch_size, args.preview)
                 elif args.action == "analyze":
                     out = analyze(repo, args.id)
                 elif args.action == "analyze-channel":
